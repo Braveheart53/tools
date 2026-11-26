@@ -35,17 +35,19 @@ cd %USERPROFILE%\Claude\Projects\pyM-code
 ## Run
 
 ```powershell
-python pymcode.py               # GUI, auto-detects the USB-serial adapter
-python pymcode.py --sim         # GUI on the built-in MCB simulator
-python pymcode.py --list-ports  # ports with VID:PID, adapter rank, D2XX devices
-python pymcode.py --backend d2xx  # force the FTDI D2XX back end
+python python\pymcode.py               # GUI, auto-detects the USB-serial adapter
+python python\pymcode.py --sim         # GUI on the built-in MCB simulator
+python python\pymcode.py --list-ports  # ports with VID:PID, adapter rank, D2XX devices
+python python\pymcode.py --backend d2xx  # force the FTDI D2XX back end
 pytest                          # tests (no hardware needed)
 ```
 
-pyM-code is plain Python scripts in this folder - nothing is compiled
-and nothing is installed. `pymcode.py` is the program; the `mcb_*.py`
-modules and the tools sit next to it. In Spyder, set the interpreter to
-`.env\python.exe`, open `pymcode.py` and run it (F5).
+pyM-code is plain Python scripts - nothing is compiled and nothing is
+installed. All of them are in the `python\` folder: `python\pymcode.py`
+is the program, the `mcb_*.py` modules and the tools sit next to it, and
+the tests are in `python\tests\`. The batch files in the project folder
+run them. In Spyder, set the interpreter to `.env\python.exe`, open
+`python\pymcode.py` and run it (F5).
 
 ## Fast FTDI (0.0.2)
 
@@ -53,7 +55,7 @@ FTDI adapters are driven through FTDI's D2XX driver (`ftd2xx.dll`, installed
 with the FTDI CDM driver) when it is present: each MCB frame's two parity
 changes take about 2 ms each instead of 14 ms. Choose the back end with
 `--backend auto|d2xx|win32|pyserial` or in Options > Serial port.
-`python bench_parity_switch.py COM1` times each back end without
+`python python\bench_parity_switch.py COM1` times each back end without
 transmitting anything.
 
 ## FTDI RS-422 adapters (0.0.4)
@@ -79,14 +81,14 @@ shows the adapter and line type in use.
 
 ### Live SIB test runner
 
-`sib_test.py` runs the test plan (`docs\xs880_sib_test_plan.pdf`)
+`python\sib_test.py` runs the test plan (`docs\xs880_sib_test_plan.pdf`)
 steps from the command line and writes a report to the log folder. It only
 reads unless you add a flag:
 
 ```bat
-.env\python.exe sib_test.py --sim --id 57 --allow-setup --read 0-7
-.env\python.exe sib_test.py --port COM1 --id 57
-.env\python.exe sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
+.env\python.exe python\sib_test.py --sim --id 57 --allow-setup --read 0-7
+.env\python.exe python\sib_test.py --port COM1 --id 57
+.env\python.exe python\sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
 ```
 
 | Flag | Writes to the bus? |
@@ -125,5 +127,5 @@ its VID:PID to `extra_adapters` in `%APPDATA%\pymcode\config.json`:
 ## Regenerating the address tables
 
 ```bat
-python extract_address_tables.py "%USERPROFILE%\Downloads\M-Code\Msource\MgwattsCopy"
+python python\extract_address_tables.py "%USERPROFILE%\Downloads\M-Code\Msource\MgwattsCopy"
 ```

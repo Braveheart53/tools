@@ -36,7 +36,7 @@ USAGE
 -----
 ::
 
-    python bench_parity_switch.py COM1 [N]
+    python python/bench_parity_switch.py COM1 [N]
 
 REVISION HISTORY (newest first)
 -------------------------------

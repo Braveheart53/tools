@@ -6,7 +6,7 @@ rem  Version   : 0.0.4
 rem  Author    : William W. Wallace, NRAO/GBO
 rem  Attribution: AI-assisted (Claude).
 rem
-rem  Starts pymcode.py (the GUI) with the project environment. Extra arguments are passed
+rem  Starts python\pymcode.py (the GUI) with the project environment. Extra arguments are passed
 rem  through, e.g.  run_pymcode.bat --sim   or   run_pymcode.bat --backend d2xx
 rem ===========================================================================
 setlocal
@@ -16,5 +16,5 @@ if not exist ".env\python.exe" (
     pause
     exit /b 1
 )
-".env\python.exe" pymcode.py %*
+".env\python.exe" python\pymcode.py %*
 endlocal

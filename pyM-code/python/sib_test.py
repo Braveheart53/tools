@@ -45,9 +45,9 @@ USAGE
 -----
 ::
 
-    python sib_test.py --sim --id 57 --allow-setup --read 0,1,2
-    python sib_test.py --port COM1 --id 57            (read-only probe)
-    python sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 ^
+    python python/sib_test.py --sim --id 57 --allow-setup --read 0,1,2
+    python python/sib_test.py --port COM1 --id 57            (read-only probe)
+    python python/sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 ^
            --timing 200 --compare-backends
 
 Reports go to ``%APPDATA%\\pymcode\\logs\\sib_test_<date>_<time>.txt``

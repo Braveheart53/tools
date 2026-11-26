@@ -1,0 +1,399 @@
+% =============================================================================
+%  Title     : XS880 direct-to-SIB test plan for pyM-code
+%  Filename  : xs880_sib_test_plan.tex
+%  Version   : 0.0.4 (uses pyM-code 0.0.4 tooling; live results in the next
+%              version)
+%  Author    : William W. Wallace, NRAO/GBO
+%  Engine    : LuaLaTeX   ->   latexmk -lualatex xs880_sib_test_plan.tex
+%  Attribution: AI-assisted (Claude).
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% %% PACKAGES ----------------------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage{amssymb}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\usepackage[open,openlevel=2,numbered]{bookmark}
+
+\hypersetup{
+  pdftitle={XS880 to SIB Test Plan (pyM-code 0.0.4)},
+  pdfauthor={William W. Wallace, NRAO/GBO},
+  pdfsubject={Live MCB test of pyM-code with the XS880 connected directly to an SIB},
+  pdfkeywords={GBT, MCB, SIB, XS880, FTDI, RS-422, test plan},
+}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, frame=single,
+        breaklines=true, backgroundcolor=\color{black!3}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\blank}{\rule{0.30\textwidth}{0.4pt}}
+\newcommand{\chk}{$\square$}
+\newcommand{\blocker}{\textbf{\color{red!70!black}STOP}}
+
+\title{\textbf{XS880 $\rightarrow$ SIB Test Plan}\\[0.3em]
+       \large First live Monitor and Control Bus test of pyM-code\\
+       (pyM-code 0.0.4 tooling)}
+\author{William W. Wallace\\NRAO / Green Bank Observatory}
+\date{26 November 2026 \quad Draft for review}
+
+% %% DOCUMENT ----------------------------------------------------------------
+\begin{document}
+\maketitle
+\begin{abstract}
+pyM-code 0.0.1--0.0.4 have been tested only against the built-in bus
+simulator and, for the USB side, against the XS880 adapter with nothing
+attached and nothing transmitted. Version 0.0.4 adds FTDI RS-422/RS-485
+adapter support, echo handling for 2-wire links and the scripted runner
+\texttt{tools\textbackslash sib\_test.py} used below. The first test on a
+real Standard Interface Board (SIB) follows in the next version, with the
+XS880 connected \emph{directly} to the SIB instead of through the
+RS-232/RS-422 converter used with the DOS program. This plan lists the
+information needed before any byte is sent (Section~\ref{sec:feedback}),
+the safety rules, the test sequence and the pass criteria.
+\end{abstract}
+\tableofcontents
+\clearpage
+
+% =============================================================================
+\section{Scope and objectives}
+\label{sec:scope}
+
+\begin{enumerate}[nosep]
+  \item Prove the physical link XS880 $\rightarrow$ SIB without a converter.
+  \item Prove the MCB protocol port (\texttt{McbSendCtrl}, \texttt{McbReqMon},
+        \texttt{McbSetDeviceAddr}) on real hardware.
+  \item Prove device discovery (\emph{Poll bus}) and the Manual panel.
+  \item Measure transaction time for each serial back end
+        (\texttt{d2xx}, \texttt{win32}, \texttt{pyserial}) on real frames.
+  \item Characterise timeouts, latency timer and error handling.
+\end{enumerate}
+
+\textbf{Out of scope:} receiver/rack panels (not yet ported), GPIB, any
+write that changes the state of RF or cryogenic hardware unless explicitly
+approved for a named register (Section~\ref{sec:safety}).
+
+% =============================================================================
+\section{Test configuration}
+\label{sec:config}
+
+\subsection{Signal chain}
+\begin{center}
+PC (USB) $\rightarrow$ \textbf{XS880} (FTDI FT232R, 0403:6001) $\rightarrow$
+cable $\rightarrow$ \textbf{SIB} MCB port
+\end{center}
+The DOS program used: PC COM port (RS-232) $\rightarrow$ RS-232/RS-422
+converter $\rightarrow$ MCB (legacy \texttt{INFO\textbackslash SYSTEM.TXT}).
+Direct connection is therefore only valid if the XS880's serial side is
+\textbf{RS-422, 4-wire, full duplex}, wired TX$\pm$ to the SIB's RX$\pm$ and
+RX$\pm$ to the SIB's TX$\pm$.
+
+\subsection{Known facts}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Item & Value \\
+\midrule
+USB chip & FTDI FT232R, VID:PID 0403:6001, FTDI serial \texttt{A101OB6Z} \\
+Windows port & COM1 on the bench PC (may change; pyM-code finds it by serial) \\
+D2XX driver & \texttt{ftd2xx.dll} 3.2.21 installed \\
+Line format & 57\,600 baud, 8 data bits, 1 stop bit; parity EVEN for SYN,
+              ODD for the remaining four bytes of every frame \\
+Flow control & none (DC1 = XON is protocol data) \\
+Parity change & 2.0\,ms (D2XX), 11.3\,ms (win32), 14.0\,ms (pyserial),
+                measured with no transmission \\
+Software & pyM-code 0.0.4 + \texttt{setup\_env.bat} environment \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Frame reference}
+\begin{center}
+\begin{tabular}{@{}c c l l@{}}
+\toprule
+Byte & Parity & Control write & Monitor read \\
+\midrule
+0 & EVEN & SYN 16h & SYN 16h \\
+1 & ODD & addr high \textbar{} 80h & addr high \\
+2 & ODD & addr low & addr low \\
+3--4 & ODD & data high, low & 00h, 00h \\
+reply & & ACK 06h, DC1 11h & ACK 06h, data high, low \\
+\bottomrule
+\end{tabular}
+\end{center}
+SIB with ID $n$: set-up registers at absolute $2n$ (block length) and
+$2n+1$ (block start); block at $n\times100\mathrm{h}$, length 100h.
+
+% =============================================================================
+\section{Information needed before the live test}
+\label{sec:feedback}
+
+Please fill in this section (or answer in the project thread). Items marked
+\blocker{} block the first transmission.
+
+\subsection{XS880 adapter}
+\begin{longtable}{@{}p{0.05\textwidth} p{0.50\textwidth} p{0.38\textwidth}@{}}
+\toprule
+\# & Question & Answer \\
+\midrule\endhead
+A1 & \blocker{} Serial-side standard: RS-232 / RS-422 / RS-485? & \blank \\
+A2 & \blocker{} If RS-422/485: 4-wire full duplex or 2-wire half duplex?
+     Is it switchable (DIP switch, jumper)? Current setting? & \blank \\
+A3 & \blocker{} Connector type and pin-out (TX+, TX$-$, RX+, RX$-$, GND),
+     from label or datasheet. Datasheet link or photo welcome. & \blank \\
+A4 & Built-in termination (120\,$\Omega$)? Switchable? & \blank \\
+A5 & Echo / auto-direction (``RTS control'', ``auto TX enable'')
+     settings, if any. & \blank \\
+A6 & Isolated or non-isolated? & \blank \\
+\bottomrule
+\end{longtable}
+
+\subsection{SIB and cabling}
+\begin{longtable}{@{}p{0.05\textwidth} p{0.50\textwidth} p{0.38\textwidth}@{}}
+\toprule
+\# & Question & Answer \\
+\midrule\endhead
+B1 & \blocker{} Which device/SIB? MCB ID byte (hex) and name from
+     MCB\_ID.TXT (e.g.\ 57h ANALOGRACK). & \blank \\
+B2 & \blocker{} Is the SIB connected to live RF, cryogenic, LO or power
+     hardware during the test? Which? & \blank \\
+B3 & \blocker{} SIB MCB connector type and pin-out (which pins are its
+     TX$\pm$, RX$\pm$, GND). & \blank \\
+B4 & Cable: purpose-built or adapted? Length? Twisted pairs? & \blank \\
+B5 & Termination at the SIB end? Other devices on the same MCB segment? & \blank \\
+B6 & Is the SIB's ID set by switches/jumpers? Confirm the value. & \blank \\
+B7 & Does the SIB need a block initialisation by another system that
+     must not be disturbed (e.g.\ M\&C system also on this bus)? & \blank \\
+\bottomrule
+\end{longtable}
+
+\subsection{Permissions and expectations}
+\begin{longtable}{@{}p{0.05\textwidth} p{0.50\textwidth} p{0.38\textwidth}@{}}
+\toprule
+\# & Question & Answer \\
+\midrule\endhead
+C1 & \blocker{} Approval to write the SIB's two \emph{set-up} registers
+     (block start/length) for ID in B1. This is what M.EXE and
+     \emph{Poll bus} always do; it does not change RF state. & yes / no \\
+C2 & Approval for a full \emph{Poll bus} (writes set-up registers of
+     every ID 00--7Fh that answers on this segment). & yes / no \\
+C3 & Relative addresses that are safe to \emph{read} (analog monitors are
+     normally below 40h). & \blank \\
+C4 & One relative address that is safe to \emph{write} and read back
+     (unused or a harmless control), with a value to write. Leave blank
+     to skip write tests. & \blank \\
+C5 & Expected readings, if known (e.g.\ supply voltages on monitor
+     channels) to compare against. & \blank \\
+C6 & Will I run the tests remotely on the bench PC, or will you run them
+     and send the logs? & \blank \\
+\bottomrule
+\end{longtable}
+
+% =============================================================================
+\section{Safety rules}
+\label{sec:safety}
+\begin{enumerate}[nosep]
+  \item No byte is transmitted until A1--A3, B1--B3 and C1 are answered.
+  \item Reads before writes. Writes only to set-up registers (C1, C2) and to
+        the single register named in C4.
+  \item Never write to receiver cryo, noise-cal, LO, attenuator or switch
+        registers during these tests (addresses from the legacy tables, e.g.\
+        \texttt{CRYO\_CONTROL}), even if they appear in a poll.
+  \item Command looping (Manual panel \emph{Loop}) is used only with READ
+        rows.
+  \item Stop at the first unexpected reply and report it; do not retry
+        blindly.
+  \item Transaction logging stays on; every frame is recorded in
+        \path{%APPDATA%\pymcode\logs\mcb_log.csv}.
+\end{enumerate}
+
+% =============================================================================
+\section{Test procedure}
+\label{sec:tests}
+
+Each test lists the action, expected result and pass criterion. Record
+results in Appendix~\ref{app:record}. Steps can be run in the GUI
+(\texttt{run\_pymcode.bat}) or, where shown, with the 0.0.4 scripted
+runner (\texttt{.env\textbackslash python.exe
+tools\textbackslash sib\_test.py}, abbreviated \texttt{sib\_test}), which
+writes its own report. Rehearse each \texttt{sib\_test} command with
+\texttt{--sim} first.
+
+\subsection{T0 -- Software and adapter check (no transmission)}
+\begin{enumerate}[nosep]
+  \item Run \texttt{run\_tests.bat}: expect \emph{38 passed, 1 skipped}.
+  \item Run \texttt{list\_ports.bat}: XS880 listed as
+        ``FTDI FT232R/BM (incl.\ XS880)'', D2XX device \emph{free}; note
+        the \emph{Link} column (rs232 / rs422 / rs485 / ?) and the FTDI
+        description shown in brackets.
+  \item \texttt{set PYMCODE\_HW\_PORT=COM1} then \texttt{run\_tests.bat}:
+        the live test passes (parity switch $<6$\,ms).
+\end{enumerate}
+\textbf{Pass:} all three as stated.
+
+\subsection{T1 -- Optional loopback of the XS880 (no SIB)}
+With the SIB disconnected, loop the XS880's TX+ to RX+ and TX$-$ to RX$-$
+(or TX to RX for RS-232) and run
+\texttt{sib\_test --port COM1 --id 01 --echo off --repeat 1}.
+\textbf{Expected:} FAIL with \emph{expected ACK, got 0x16 (our own SYN):
+the link echoes \ldots}. This proves the adapter, cable and driver carry
+data. \textbf{Pass:} that error. (With the default \texttt{--echo auto} the
+echo is recognised and the run ends with a timeout instead.)
+
+\subsection{T2 -- Read-only probe of the SIB (echo and wiring check)}
+Connect the SIB. Run \texttt{sib\_test --port COM1 --id }$n$ (no other
+flags: reads the set-up registers $2n$, $2n{+}1$ only; nothing is written).
+\begin{itemize}[nosep]
+  \item replies and \emph{echo detected: False}: 4-wire link -- proceed.
+  \item replies and \emph{echo detected: True}: the link is 2-wire
+        (half duplex). 0.0.4 strips the echo, so it works, but record it
+        and confirm A2; prefer 4-wire RS-422.
+  \item \emph{timeout waiting for ACK}: no reply -- check pin-out (A3,
+        B3), polarity (swap TX+/TX$-$ pairs one at a time), termination,
+        SIB power, ID.
+  \item \emph{echo mismatch}: noise or a wiring fault on the echo path.
+\end{itemize}
+\textbf{Pass:} ten clean repeats.
+
+\subsection{T3 -- Block set-up and read-back}
+Only with C1 approved. \texttt{sib\_test --port COM1 --id }$n$
+\texttt{--allow-setup} (GUI: Manual panel, ID $n$, \emph{Init}).
+\textbf{Expected:} INIT OK; the probe then reads 0100h and
+$n\times100\mathrm{h}$ from $2n$ and $2n{+}1$.
+\textbf{Pass:} INIT OK and both values exact.
+
+\subsection{T4 -- Monitor reads}
+\texttt{sib\_test --port COM1 --id }$n$\texttt{ --allow-setup --read }%
+\emph{(C3 list, e.g.\ 0-7)} (GUI: READ rows). Hex, binary and volts are
+reported. \textbf{Pass:} replies every time; values stable and plausible
+against C5.
+
+\subsection{T5 -- Bus poll}
+Only with C2 approved. Add \texttt{--allow-poll} (GUI: \emph{Poll bus}).
+\textbf{Expected:} the SIB's ID listed with its MCB\_ID.TXT name; nothing
+else unless other SIBs share the segment (B5). \textbf{Pass:} ID found;
+poll time recorded in the report.
+
+\subsection{T6 -- Write with read-back}
+Only with C4 given. Add \texttt{--write REL=VALUE} (hex); the runner reads
+the old value, writes, reads back and restores the old value.
+\textbf{Pass:} read-back equals the value under the register's mask.
+
+\subsection{T7 -- Timing per back end}
+Add \texttt{--timing 200 --compare-backends}: 200 timed reads of the first
+\texttt{--read} address with d2xx, win32 and pyserial in turn (mean,
+median, max in ms). GUI alternative: change the back end in
+\emph{Options > Serial port}, run a READ loop with 0\,ms delay and take the
+mean \texttt{duration\_ms} from the CSV log. \textbf{Pass:} D2XX mean
+$\le 12$\,ms per read and clearly faster than the other two; no errors.
+
+\subsection{T8 -- Latency and timeout sweep (D2XX)}
+FTDI latency timer 1, 2, 16\,ms (\emph{Options > Serial port}) $\times$
+reply timeout 10, 20, 50\,ms; for each pair run
+\texttt{sib\_test \ldots\ --timing 200}. \textbf{Record:} mean time,
+failures. Chooses the defaults for the next version.
+
+\subsection{T9 -- Error handling}
+\begin{enumerate}[nosep]
+  \item Init a non-existent ID (e.g.\ 7Eh): INIT FAILED, no hang.
+  \item During a READ loop, unplug the SIB cable: loop stops with a
+        timeout; re-plug, Init, resume without restarting the program.
+  \item Unplug the XS880 USB during a loop: error shown, program stays up;
+        re-plug, reopen port.
+\end{enumerate}
+\textbf{Pass:} no crash, clear messages, recovery without restart.
+
+\subsection{T10 -- Soak}
+READ loop over the safe addresses for 30\,min. \textbf{Pass:} failure
+rate $<0.1\%$, memory of the program stable (Task Manager), log rotation
+works if the file passes 5\,MB.
+
+% =============================================================================
+\section{Results to return}
+\label{sec:return}
+\begin{itemize}[nosep]
+  \item Appendix~\ref{app:record} filled in (or the same in the thread).
+  \item \path{%APPDATA%\pymcode\logs\mcb_log.csv} (and \texttt{mcb\_log.1.csv}
+        \ldots\ if rotated).
+  \item \texttt{ports\_report.txt} from the day of the test.
+  \item Screenshots of any error dialog.
+\end{itemize}
+
+% =============================================================================
+\section{Tooling and next version}
+\label{sec:build}
+Already in 0.0.4:
+\begin{itemize}[nosep]
+  \item \texttt{tools/sib\_test.py}: scripted, read-only-by-default runner
+        for T2--T8 with a timestamped \texttt{.txt}/\texttt{.json} report
+        in the log folder.
+  \item Line type (rs232/rs422/rs485) from the FTDI EEPROM description,
+        with a per-adapter override.
+  \item Echo handling: 2-wire echoes detected and stripped (\texttt{auto}),
+        or reported clearly (\texttt{--echo off}).
+\end{itemize}
+For the next version, from the live results:
+\begin{itemize}[nosep]
+  \item Defaults tuned from T7/T8 (latency timer, reply timeout, parity
+        settle).
+  \item Any protocol fixes found on real hardware.
+  \item Documentation of the direct XS880 wiring that worked (pin-out
+        table), in the main manual.
+\end{itemize}
+
+\subsection{Acceptance for the live-test version}
+T0, T2, T3, T4 pass; T5 passes if approved; T6 passes if a register was
+given; T7 shows D2XX fastest with no errors; T9 shows no crash.
+
+% =============================================================================
+\appendix
+\section{Results record}
+\label{app:record}
+\begin{longtable}{@{}l p{0.30\textwidth} c p{0.38\textwidth}@{}}
+\toprule
+Test & Measured / observed & Pass & Notes \\
+\midrule\endhead
+T0 & & \chk & \\[1.2em]
+T1 & & \chk & \\[1.2em]
+T2 & & \chk & \\[1.2em]
+T3 & $2n$ = \quad\quad $2n{+}1$ = & \chk & \\[1.2em]
+T4 & & \chk & \\[1.2em]
+T5 & IDs: \quad\quad time: \quad s & \chk & \\[1.2em]
+T6 & & \chk & \\[1.2em]
+T7 & d2xx \quad\ ms, win32 \quad\ ms, pyserial \quad\ ms & \chk & \\[1.2em]
+T8 & best latency/timeout: & \chk & \\[1.2em]
+T9 & & \chk & \\[1.2em]
+T10 & failures \quad / reads & \chk & \\[1.2em]
+\bottomrule
+\end{longtable}
+
+\section{Error message guide}
+\begin{longtable}{@{}p{0.36\textwidth} p{0.58\textwidth}@{}}
+\toprule
+Message & Likely cause \\
+\midrule\endhead
+\texttt{timeout waiting for ACK (0/1 bytes)} & No reply: wiring, polarity,
+  termination, SIB power, wrong ID, wrong baud. \\
+\texttt{expected ACK, got 0x16} & Echo of our own SYN: 2-wire RS-485,
+  loopback, or TX/RX pairs shorted. \\
+\texttt{expected ACK, got 0x..} (other) & Noise or framing: termination,
+  ground, cable length; parity settle too short. \\
+\texttt{timeout waiting for DC1} & SIB acknowledged but did not complete a
+  write; address outside the block, SIB fault. \\
+\texttt{read back 0x.., wrote 0x..} & Bits not wired (mask) or register is
+  not read/write. \\
+\texttt{FT\_OpenEx failed: FT\_DEVICE\_NOT\_FOUND} & Port open in another
+  program, or adapter unplugged. \\
+\bottomrule
+\end{longtable}
+
+\end{document}

@@ -2,7 +2,7 @@
 rem ===========================================================================
 rem  Title     : pyM-code test runner
 rem  Filename  : run_tests.bat
-rem  Version   : 0.0.2
+rem  Version   : 0.0.4
 rem  Author    : William W. Wallace, NRAO/GBO
 rem  Attribution: AI-assisted (Claude).
 rem

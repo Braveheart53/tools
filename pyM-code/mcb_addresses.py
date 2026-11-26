@@ -5,7 +5,7 @@ Relative MCB address look-ups for each device class
 ===================================================
 ===============================================================================
  Title          : MCB address tables
- Filename       : addresses.py
+ Filename       : mcb_addresses.py
  Version        : 0.0.1 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -25,7 +25,7 @@ The K-band (18-26.5 GHz) panel then overrides the receiver defaults from
 ``Rx1826_Open()`` because that receiver's SIB is wired differently.
 
 The raw calls live, verbatim and with source references, in the generated
-module :mod:`pymcode.tables.legacy_addresses`.  This module turns them into
+module :mod:`mcb_legacy_addresses`.  This module turns them into
 ready-to-use ``{component_name: relative_address}`` maps:
 
 ==================  ===============================  ======================
@@ -57,7 +57,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import cache
 
-from pymcode.tables.legacy_addresses import LEGACY_ADDRESSES
+from mcb_legacy_addresses import LEGACY_ADDRESSES
 
 # %% CONSTANTS
 #: Map from public table name to the legacy table(s) merged, in order.

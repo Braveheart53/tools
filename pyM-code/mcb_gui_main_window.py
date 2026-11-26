@@ -5,7 +5,7 @@ pyM-code main window (menus, status bar, transaction log)
 =========================================================
 ===============================================================================
  Title          : Main window
- Filename       : main_window.py
+ Filename       : mcb_gui_main_window.py
  Version        : 0.0.4 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -30,7 +30,7 @@ The same structure is kept:
 * **View** - Theme: Light / Dark / System; Transaction log dock.
 * **Help** - Detected serial ports, About.
 
-All bus I/O runs on a :class:`~pymcode.gui.bus_worker.BusWorker` thread.
+All bus I/O runs on a :class:`~mcb_gui_bus_worker.BusWorker` thread.
 
 REVISION HISTORY (newest first)
 -------------------------------
@@ -44,6 +44,10 @@ REVISION HISTORY (newest first)
 from __future__ import annotations
 
 # %% IMPORTS
+import os
+
+os.environ.setdefault("QT_API", "pyside6")   # qtpy -> PySide6
+
 from datetime import datetime
 
 from qtpy.QtCore import QThread, QTimer, Qt, Signal
@@ -52,14 +56,14 @@ from qtpy.QtWidgets import (QDockWidget, QLabel, QMainWindow, QMessageBox,
                             QPlainTextEdit)
 
 from pymcode import __version__
-from pymcode.config import AppConfig
-from pymcode.datalog import TransactionLogger
-from pymcode.gui.bus_worker import BusWorker
-from pymcode.gui.manual_panel import ManualPanel
-from pymcode.gui.port_dialog import PortDialog
-from pymcode.gui.theme import apply_theme
-from pymcode.io.ports import auto_select, format_port_table, list_serial_ports
-from pymcode.tables.device_ids import load_id_file
+from mcb_config import AppConfig
+from mcb_datalog import TransactionLogger
+from mcb_gui_bus_worker import BusWorker
+from mcb_gui_manual_panel import ManualPanel
+from mcb_gui_port_dialog import PortDialog
+from mcb_gui_theme import apply_theme
+from mcb_ports import auto_select, format_port_table, list_serial_ports
+from mcb_device_ids import load_id_file
 
 # %% CONSTANTS
 #: Legacy ``panelTitles[]`` (TSKLST.H) with the '~' hot-key markers removed.

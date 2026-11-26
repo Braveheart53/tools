@@ -6,7 +6,7 @@ All notable changes. Versions follow Semantic Versioning 2.0.0.
 
 The first live test against an SIB card (bus poll, read/write, timing of the
 D2XX back end on real frames) will go into the next version after 0.0.4,
-following `docs/xs880_sib_test_plan.pdf` and using `tools/sib_test.py`.
+following `docs/xs880_sib_test_plan.pdf` and using `sib_test.py`.
 
 Planned set-up: the XS880 (FTDI FT232R) connected **directly** to the SIB,
 without the RS-232/RS-422 converter used with M.EXE. Confirm first that the
@@ -25,10 +25,11 @@ moves to the next version.
 - Line-type override per adapter (`port_media` in the configuration, keyed by FTDI serial or COM name; also *Line type* in Options > Serial port).
 - **Echo handling** for 2-wire RS-485 links (`LinkSettings.echo` / config `echo` / `--echo`): `auto` (default) recognises the first echoed frame — a SIB reply can never start with SYN — and strips echoes from then on; `strip` always strips; `off` reports `McbEchoError` with an explanation. 4-wire RS-422 and RS-232 links are unaffected. Status bar shows "echo stripped (2-wire)".
 - Simulator option `SimulatedSerial(echo=True)` modelling a 2-wire link.
-- **`tools/sib_test.py`**: scripted runner for tests T2–T8 of the test plan. Read-only by default (reads the SIB's two set-up registers); writes only with `--allow-setup`, `--write REL=VAL` (restores the old value) or `--allow-poll`; `--timing N` and `--compare-backends` for back-end timing; `--sim` / `--sim-echo` rehearsal. Writes a `.txt` and `.json` report to the log folder.
+- **`sib_test.py`**: scripted runner for tests T2–T8 of the test plan. Read-only by default (reads the SIB's two set-up registers); writes only with `--allow-setup`, `--write REL=VAL` (restores the old value) or `--allow-poll`; `--timing N` and `--compare-backends` for back-end timing; `--sim` / `--sim-echo` rehearsal. Writes a `.txt` and `.json` report to the log folder.
 - `tests/test_rs422.py` (17 tests). Suite: 38 passed, 1 skipped (live FTDI test, opt-in).
 
 ### Changed
+- **Flat layout: every Python script is in the project root.** `pymcode.py` is the program (it replaces `src/pymcode/__init__.py` and `__main__.py`; run `python pymcode.py` or `run_pymcode.bat`). Modules renamed with an `mcb_` prefix (`mcb_serial.py`, `mcb_ports.py`, `mcb_device_ids.py`, `mcb_gui_main_window.py`, ...); tools moved from `tools/` to the root; data in `data/`; tests stay in `tests/`. Nothing is installed into the environment any more (`setup_env.bat` removes the old 0.0.1-0.0.3 package if present). Not compiled: plain `.py` files.
 - Auto-selection also matches the saved adapter by its FTDI serial; the port dialog now saves the FTDI serial.
 - Test plan updated for 0.0.4 tooling; it still needs the owner's answers in its Section 3 before any live transmission.
 

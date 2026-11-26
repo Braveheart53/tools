@@ -5,7 +5,7 @@ Bounded, background CSV logger for MCB transactions
 ===================================================
 ===============================================================================
  Title          : Transaction logger
- Filename       : datalog.py
+ Filename       : mcb_datalog.py
  Version        : 0.0.1 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -21,7 +21,7 @@ DESCRIPTION
 -----------
 The legacy NEWMODS.TXT asked for "some kind of data logging facility for
 all screens".  :class:`TransactionLogger` is attached to
-:class:`~pymcode.io.mcb_serial.McbLink` as its listener and writes every
+:class:`~mcb_serial.McbLink` as its listener and writes every
 transaction to a CSV file, without ever slowing or blocking the bus:
 
 * The listener only puts the record on a **bounded** queue.  If the disk
@@ -49,7 +49,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from pymcode.io.mcb_serial import Transaction
+from mcb_serial import Transaction
 
 # %% CONSTANTS
 HEADER = ("iso_time", "kind", "address_hex", "data_hex", "ok",

@@ -26,9 +26,9 @@ from pathlib import Path
 
 import pytest
 
-from pymcode.io import ports
-from pymcode.io.mcb_serial import LinkSettings, McbEchoError, McbLink
-from pymcode.io.simulator import SimulatedBus, SimulatedSerial
+import mcb_ports as ports
+from mcb_serial import LinkSettings, McbEchoError, McbLink
+from mcb_simulator import SimulatedBus, SimulatedSerial
 
 FAST = dict(response_timeout=0.001, parity_settle=0.0)
 
@@ -125,7 +125,7 @@ def test_echo_off_gives_clear_error():
 
 
 def test_strip_on_four_wire_times_out_cleanly():
-    from pymcode.io.mcb_serial import McbTimeout
+    from mcb_serial import McbTimeout
     link = _link(False, "strip")
     with pytest.raises((McbTimeout, McbEchoError)):
         link.request_monitor(0x00AE)
@@ -134,7 +134,6 @@ def test_strip_on_four_wire_times_out_cleanly():
 # %% TEST RUNNER
 def test_sib_test_runner_on_simulator(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("APPDATA", str(tmp_path))
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
     import sib_test
     rc = sib_test.main(["--sim", "--sim-echo", "--id", "57", "--allow-setup",
                         "--read", "0-1", "--write", "40=00A5",

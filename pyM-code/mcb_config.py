@@ -5,7 +5,7 @@ Program configuration (replaces the binary M.CFG)
 =================================================
 ===============================================================================
  Title          : Configuration
- Filename       : config.py
+ Filename       : mcb_config.py
  Version        : 0.0.4 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -78,12 +78,12 @@ class AppConfig:
         COM number changes.
     response_timeout : float
         Seconds per reply byte (see
-        :class:`~pymcode.io.mcb_serial.LinkSettings`).
+        :class:`~mcb_serial.LinkSettings`).
     parity_settle : float
         Seconds between SYN and the parity switch.
     backend : str
         Serial back end: ``"auto"``, ``"d2xx"``, ``"win32"`` or
-        ``"pyserial"`` (see :func:`pymcode.io.mcb_serial.choose_backend`).
+        ``"pyserial"`` (see :func:`mcb_serial.choose_backend`).
     ftdi_latency_ms : int
         FTDI latency timer set by the D2XX back end.
     echo : str
@@ -127,8 +127,8 @@ class AppConfig:
 
     # %%% helpers
     def link_settings(self):
-        """Return a :class:`~pymcode.io.mcb_serial.LinkSettings`."""
-        from pymcode.io.mcb_serial import LinkSettings
+        """Return a :class:`~mcb_serial.LinkSettings`."""
+        from mcb_serial import LinkSettings
         return LinkSettings(response_timeout=self.response_timeout,
                             parity_settle=self.parity_settle,
                             backend=self.backend,

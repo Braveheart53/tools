@@ -14,7 +14,7 @@ Core tests: tables, MCB protocol framing, simulator, DevCtrl
 ===============================================================================
 
 Run with ``pytest`` from the project root.  No hardware is needed: every
-bus test runs over :class:`pymcode.io.simulator.SimulatedSerial`.
+bus test runs over :class:`mcb_simulator.SimulatedSerial`.
 """
 
 from __future__ import annotations
@@ -23,13 +23,13 @@ from __future__ import annotations
 import serial
 import pytest
 
-from pymcode.devices.base import DevCtrl, counts_to_volts, volts_to_counts
-from pymcode.io.mcb_serial import (ACK, DC1, SYN, McbLink, McbReadbackError,
+from mcb_devctrl import DevCtrl, counts_to_volts, volts_to_counts
+from mcb_serial import (ACK, DC1, SYN, McbLink, McbReadbackError,
                                    McbTimeout, LinkSettings)
-from pymcode.io.ports import auto_select, classify, PortInfo
-from pymcode.io.simulator import SimulatedBus, SimulatedSerial
-from pymcode.tables import addresses
-from pymcode.tables.device_ids import (DeviceIndex, load_id_file,
+from mcb_ports import auto_select, classify, PortInfo
+from mcb_simulator import SimulatedBus, SimulatedSerial
+import mcb_addresses as addresses
+from mcb_device_ids import (DeviceIndex, load_id_file,
                                        parse_hex_id, resolve_program_devices)
 
 FAST = LinkSettings(response_timeout=0.001, parity_settle=0.0)

@@ -5,7 +5,7 @@ USB-serial adapter discovery and selection by VID/PID
 =====================================================
 ===============================================================================
  Title          : Serial port discovery
- Filename       : ports.py
+ Filename       : mcb_ports.py
  Version        : 0.0.4 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -30,7 +30,7 @@ Recognised adapters (:data:`KNOWN_ADAPTERS`):
 
 * FTDI FT232R/FT232BM, FT2232, FT4232, FT232H, FT-X series (VID 0x0403) -
   the preferred chips: they switch parity reliably between bytes, which
-  the MCB protocol needs (see :mod:`pymcode.io.mcb_serial`).
+  the MCB protocol needs (see :mod:`mcb_serial`).
 * Prolific PL2303 family (VID 0x067B).
 * Silicon Labs CP210x (VID 0x10C4) and WCH CH340/CH341 (VID 0x1A86).
 
@@ -40,7 +40,7 @@ A101OB6Z, Windows description "USB Serial Port").  It is therefore
 recognised as a rank-0 FTDI adapter and uses the fast D2XX back end.  The
 XS880 cannot be told apart from other FT232R adapters by USB ID, so the
 label names both.  Any other adapter can be added by VID:PID through
-``extra_adapters`` in the configuration file (see :mod:`pymcode.config`);
+``extra_adapters`` in the configuration file (see :mod:`mcb_config`);
 a description containing ``XS880`` is also matched by name.
 
 RS-422 / RS-485 adapters (0.0.4).  The MCB is RS-422.  FTDI makes USB to
@@ -53,7 +53,7 @@ it.  The result is shown in the *Link* column as ``rs232``, ``rs422``,
 ``rs485`` or ``?``.  When the description does not say, set it in the
 configuration (``port_media``, keyed by FTDI serial number or COM name).
 ``rs485`` means 2-wire half duplex: the PC hears its own frames, which
-:class:`~pymcode.io.mcb_serial.McbLink` detects and strips (echo mode).
+:class:`~mcb_serial.McbLink` detects and strips (echo mode).
 
 REVISION HISTORY (newest first)
 -------------------------------
@@ -221,7 +221,7 @@ def _d2xx_by_com() -> dict[str, dict]:
     devices already open elsewhere are skipped.
     """
     try:
-        from pymcode.io import ftdi_d2xx
+        import mcb_ftdi_d2xx as ftdi_d2xx
         if not ftdi_d2xx.d2xx_available():
             return {}
         return {d["com"].upper(): d for d in ftdi_d2xx.list_d2xx_devices()

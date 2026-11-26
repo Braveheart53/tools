@@ -178,7 +178,7 @@ ECHO_MODES = ("auto", "strip", "off")
 class SerialLike(Protocol):
     """The subset of :class:`serial.Serial` used by :class:`McbLink`.
 
-    :class:`pymcode.io.simulator.SimulatedSerial` implements the same
+    :class:`mcb_simulator.SimulatedSerial` implements the same
     interface, so all protocol code can be tested without hardware.
     """
 
@@ -286,7 +286,7 @@ class McbLink:
         Link parameters; defaults if ``None``.
     listener : Callable[[Transaction], None] | None
         Called after every transaction (for the logger).  It must be fast
-        and must not raise; :class:`pymcode.datalog.TransactionLogger`
+        and must not raise; :class:`mcb_datalog.TransactionLogger`
         only enqueues the record.
 
     Notes
@@ -614,7 +614,7 @@ def choose_backend(device: str, requested: str = "auto") -> tuple[str, str]:
     tuple[str, str]
         ``(backend, d2xx_serial)``; the serial is ``""`` unless D2XX.
     """
-    from pymcode.io import ftdi_d2xx
+    import mcb_ftdi_d2xx as ftdi_d2xx
     from serial.tools import list_ports
 
     if requested in ("d2xx", "auto"):
@@ -641,14 +641,14 @@ def open_port(device: str, s: LinkSettings) -> SerialLike:
     """
     backend, sn = choose_backend(device, s.backend)
     if backend == "d2xx":
-        from pymcode.io.ftdi_d2xx import D2xxSerial
+        from mcb_ftdi_d2xx import D2xxSerial
         port = D2xxSerial(serial_number=sn, baudrate=s.baudrate,
                           parity=serial.PARITY_EVEN,
                           timeout=s.response_timeout,
                           latency_ms=s.ftdi_latency_ms)
     else:
         if backend == "win32":
-            from pymcode.io.win32_fast import FastWin32Serial as cls_
+            from mcb_win32_fast import FastWin32Serial as cls_
         else:
             cls_ = serial.Serial
         port = cls_(

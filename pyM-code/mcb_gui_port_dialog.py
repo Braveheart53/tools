@@ -5,7 +5,7 @@ Options > Serial port dialog
 ============================
 ===============================================================================
  Title          : Serial port dialog
- Filename       : port_dialog.py
+ Filename       : mcb_gui_port_dialog.py
  Version        : 0.0.4 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -35,14 +35,18 @@ REVISION HISTORY (newest first)
 from __future__ import annotations
 
 # %% IMPORTS
+import os
+
+os.environ.setdefault("QT_API", "pyside6")   # qtpy -> PySide6
+
 from qtpy.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox,
                             QDoubleSpinBox, QFormLayout, QHBoxLayout,
                             QPushButton, QTableWidget, QTableWidgetItem,
                             QVBoxLayout, QCheckBox, QHeaderView, QComboBox,
                             QSpinBox)
 
-from pymcode.config import AppConfig
-from pymcode.io.ports import PortInfo, list_serial_ports
+from mcb_config import AppConfig
+from mcb_ports import PortInfo, list_serial_ports
 
 SIM_ROW_TEXT = "SIMULATOR"
 

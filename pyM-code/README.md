@@ -30,21 +30,22 @@ Manual equivalent (Command Prompt):
 cd %USERPROFILE%\Claude\Projects\pyM-code
 %USERPROFILE%\miniforge3\condabin\mamba.bat env create -p .\.env -f environment.yml
 %USERPROFILE%\miniforge3\condabin\mamba.bat activate .\.env
-pip install -e . --no-deps
 ```
 
 ## Run
 
 ```powershell
-python -m pymcode               # GUI, auto-detects the USB-serial adapter
-python -m pymcode --sim         # GUI on the built-in MCB simulator
-python -m pymcode --list-ports  # ports with VID:PID, adapter rank, D2XX devices
-python -m pymcode --backend d2xx  # force the FTDI D2XX back end
+python pymcode.py               # GUI, auto-detects the USB-serial adapter
+python pymcode.py --sim         # GUI on the built-in MCB simulator
+python pymcode.py --list-ports  # ports with VID:PID, adapter rank, D2XX devices
+python pymcode.py --backend d2xx  # force the FTDI D2XX back end
 pytest                          # tests (no hardware needed)
 ```
 
-In Spyder, set the interpreter to `.env\python.exe` and run
-`src/pymcode/__main__.py`.
+pyM-code is plain Python scripts in this folder - nothing is compiled
+and nothing is installed. `pymcode.py` is the program; the `mcb_*.py`
+modules and the tools sit next to it. In Spyder, set the interpreter to
+`.env\python.exe`, open `pymcode.py` and run it (F5).
 
 ## Fast FTDI (0.0.2)
 
@@ -52,7 +53,7 @@ FTDI adapters are driven through FTDI's D2XX driver (`ftd2xx.dll`, installed
 with the FTDI CDM driver) when it is present: each MCB frame's two parity
 changes take about 2 ms each instead of 14 ms. Choose the back end with
 `--backend auto|d2xx|win32|pyserial` or in Options > Serial port.
-`python tools\bench_parity_switch.py COM1` times each back end without
+`python bench_parity_switch.py COM1` times each back end without
 transmitting anything.
 
 ## FTDI RS-422 adapters (0.0.4)
@@ -78,14 +79,14 @@ shows the adapter and line type in use.
 
 ### Live SIB test runner
 
-`tools\sib_test.py` runs the test plan (`docs\xs880_sib_test_plan.pdf`)
+`sib_test.py` runs the test plan (`docs\xs880_sib_test_plan.pdf`)
 steps from the command line and writes a report to the log folder. It only
 reads unless you add a flag:
 
 ```bat
-.env\python.exe tools\sib_test.py --sim --id 57 --allow-setup --read 0-7
-.env\python.exe tools\sib_test.py --port COM1 --id 57
-.env\python.exe tools\sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
+.env\python.exe sib_test.py --sim --id 57 --allow-setup --read 0-7
+.env\python.exe sib_test.py --port COM1 --id 57
+.env\python.exe sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
 ```
 
 | Flag | Writes to the bus? |
@@ -99,12 +100,12 @@ reads unless you add a flag:
 
 | Area | Status |
 |------|--------|
-| MCB_ID.TXT device table + M.H `McbId[]` | ported (`pymcode.tables.device_ids`) |
-| 478 legacy `SetAddress()` entries | extracted verbatim with file/line (`tables/legacy_addresses.py`) |
-| MCB serial protocol (MCBCOMM.C) | ported (`pymcode.io.mcb_serial`) |
-| USB adapter detection (FTDI incl. XS880 and RS-422/485 types, Prolific, CP210x, CH340) | `pymcode.io.ports` |
-| SIB/MCB simulator | `pymcode.io.simulator` |
-| DevCtrl base class | `pymcode.devices.base` |
+| MCB_ID.TXT device table + M.H `McbId[]` | ported (`mcb_device_ids.py`) |
+| 478 legacy `SetAddress()` entries | extracted verbatim with file/line (`mcb_legacy_addresses.py`) |
+| MCB serial protocol (MCBCOMM.C) | ported (`mcb_serial.py`) |
+| USB adapter detection (FTDI incl. XS880 and RS-422/485 types, Prolific, CP210x, CH340) | `mcb_ports.py` |
+| SIB/MCB simulator | `mcb_simulator.py` |
+| DevCtrl base class | `mcb_devctrl.py` |
 | Manual panel, Options, Light/Dark/System theme, CSV transaction log | GUI |
 | Receiver / router / rack panels, ADIOS, RxCal, GPIB | later versions |
 
@@ -124,5 +125,5 @@ its VID:PID to `extra_adapters` in `%APPDATA%\pymcode\config.json`:
 ## Regenerating the address tables
 
 ```bat
-python tools\extract_address_tables.py "%USERPROFILE%\Downloads\M-Code\Msource\MgwattsCopy"
+python extract_address_tables.py "%USERPROFILE%\Downloads\M-Code\Msource\MgwattsCopy"
 ```

@@ -45,9 +45,9 @@ USAGE
 -----
 ::
 
-    python tools\\sib_test.py --sim --id 57 --allow-setup --read 0,1,2
-    python tools\\sib_test.py --port COM1 --id 57            (read-only probe)
-    python tools\\sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 ^
+    python sib_test.py --sim --id 57 --allow-setup --read 0,1,2
+    python sib_test.py --port COM1 --id 57            (read-only probe)
+    python sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 ^
            --timing 200 --compare-backends
 
 Reports go to ``%APPDATA%\\pymcode\\logs\\sib_test_<date>_<time>.txt``
@@ -70,11 +70,11 @@ import time
 from datetime import datetime
 
 from pymcode import __version__
-from pymcode.config import AppConfig
-from pymcode.devices.base import counts_to_volts
-from pymcode.io.mcb_serial import LinkSettings, McbError, McbLink
-from pymcode.io.simulator import SimulatedBus, SimulatedSerial
-from pymcode.tables.device_ids import load_id_file
+from mcb_config import AppConfig
+from mcb_devctrl import counts_to_volts
+from mcb_serial import LinkSettings, McbError, McbLink
+from mcb_simulator import SimulatedBus, SimulatedSerial
+from mcb_device_ids import load_id_file
 
 
 # %% HELPERS

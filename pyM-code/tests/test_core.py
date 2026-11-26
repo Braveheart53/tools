@@ -174,6 +174,12 @@ def test_ftdi_preferred_and_ambiguity():
     assert auto_select(two, preferred="com8").device == "COM8"
 
 
+def test_xs880_is_ftdi_ft232r():
+    """XS880 = FTDI FT232R 0403:6001 (ports_report.txt, 2026-11-26)."""
+    rank, label = classify(0x0403, 0x6001, "USB Serial Port (COM1)")
+    assert rank == 0 and "XS880" in label
+
+
 def test_xs880_name_hint_and_extra_vidpid():
     assert classify(None, None, "XS880 RS-232")[0] < 8
     assert classify(0x1234, 0x5678, "x", {(0x1234, 0x5678): "XS880"}) == \

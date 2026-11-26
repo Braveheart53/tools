@@ -2,6 +2,20 @@
 
 All notable changes. Versions follow Semantic Versioning 2.0.0.
 
+## 0.0.4 - reserved
+
+Reserved for the first live test against an SIB card (bus poll, read/write,
+timing of the D2XX back end on real frames).
+
+## 0.0.3 - 2026-11-26
+
+### Changed
+- XS880 RS-232 adapter identified as an **FTDI FT232R** (VID:PID `0403:6001`, FTDI serial `A101OB6Z` on the bench PC), from the user's `ports_report.txt`. Adapter label now reads "FTDI FT232R/BM (incl. XS880)"; it is rank 0 and uses the fast D2XX back end with no configuration.
+- README and manual: XS880 section corrected (previously "IDs unknown"); version table notes 0.0.4 reserved for SIB testing.
+
+### Added
+- Test `test_xs880_is_ftdi_ft232r`.
+
 ## 0.0.2 - 2026-11-26
 
 ### Added

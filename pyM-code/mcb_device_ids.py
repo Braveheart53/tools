@@ -5,7 +5,7 @@ MCB device identification table (port of M.H ``McbId[]`` and LoadIdFile)
 =======================================================================
 ===============================================================================
  Title          : MCB device ID table
- Filename       : device_ids.py
+ Filename       : mcb_device_ids.py
  Version        : 0.0.1 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -22,7 +22,7 @@ DESCRIPTION
 -----------
 Every MCB interface (an NRAO Standard Interface Board, "SIB") answers to an
 8-bit *ID byte*.  The site-wide master list of ID bytes is the text file
-``MCB_ID.TXT`` (shipped here as ``pymcode/data/MCB_ID.TXT``, copied
+``MCB_ID.TXT`` (shipped here as ``data/MCB_ID.TXT``, copied
 verbatim from the legacy ``m\\`` run directory, dated 27 April 2000).
 
 M.EXE itself only drives the twelve devices listed in ``McbId[]`` in M.H;
@@ -58,7 +58,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 from enum import IntEnum
-from importlib import resources
 from pathlib import Path
 
 # %% CONSTANTS (from MCB.H)
@@ -165,7 +164,7 @@ _HEX_RE = re.compile(r"^([0-9A-Fa-f]+)")
 
 def default_id_file() -> Path:
     """Return the path of the packaged MCB_ID.TXT."""
-    return Path(str(resources.files("pymcode") / "data" / "MCB_ID.TXT"))
+    return Path(__file__).resolve().parent / "data" / "MCB_ID.TXT"
 
 
 def parse_hex_id(token: str) -> int | None:

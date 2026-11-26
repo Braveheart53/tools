@@ -5,7 +5,7 @@ Manual panel: direct read/write of any MCB address
 ==================================================
 ===============================================================================
  Title          : Manual panel
- Filename       : manual_panel.py
+ Filename       : mcb_gui_manual_panel.py
  Version        : 0.0.1 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -50,6 +50,10 @@ REVISION HISTORY (newest first)
 from __future__ import annotations
 
 # %% IMPORTS
+import os
+
+os.environ.setdefault("QT_API", "pyside6")   # qtpy -> PySide6
+
 from qtpy.QtCore import QRegularExpression, Qt, Signal
 from qtpy.QtGui import QRegularExpressionValidator
 from qtpy.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QGroupBox,
@@ -57,10 +61,10 @@ from qtpy.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QGroupBox,
                             QProgressDialog, QPushButton, QSpinBox,
                             QVBoxLayout, QWidget)
 
-from pymcode.devices.base import counts_to_volts
-from pymcode.gui.bus_worker import ManualCmd
-from pymcode.gui.theme import STATUS_COLOURS
-from pymcode.tables.device_ids import McbId, describe_id
+from mcb_devctrl import counts_to_volts
+from mcb_gui_bus_worker import ManualCmd
+from mcb_gui_theme import STATUS_COLOURS
+from mcb_device_ids import McbId, describe_id
 
 # %% CONSTANTS
 N_ROWS = 8                      #: command rows in the matrix

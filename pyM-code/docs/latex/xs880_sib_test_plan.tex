@@ -54,7 +54,7 @@ pyM-code 0.0.1--0.0.4 have been tested only against the built-in bus
 simulator and, for the USB side, against the XS880 adapter with nothing
 attached and nothing transmitted. Version 0.0.4 adds FTDI RS-422/RS-485
 adapter support, echo handling for 2-wire links and the scripted runner
-\texttt{tools\textbackslash sib\_test.py} used below. The first test on a
+\texttt{sib\_test.py} used below. The first test on a
 real Standard Interface Board (SIB) follows in the next version, with the
 XS880 connected \emph{directly} to the SIB instead of through the
 RS-232/RS-422 converter used with the DOS program. This plan lists the
@@ -224,7 +224,7 @@ Each test lists the action, expected result and pass criterion. Record
 results in Appendix~\ref{app:record}. Steps can be run in the GUI
 (\texttt{run\_pymcode.bat}) or, where shown, with the 0.0.4 scripted
 runner (\texttt{.env\textbackslash python.exe
-tools\textbackslash sib\_test.py}, abbreviated \texttt{sib\_test}), which
+sib\_test.py}, abbreviated \texttt{sib\_test}), which
 writes its own report. Rehearse each \texttt{sib\_test} command with
 \texttt{--sim} first.
 
@@ -333,7 +333,7 @@ works if the file passes 5\,MB.
 \label{sec:build}
 Already in 0.0.4:
 \begin{itemize}[nosep]
-  \item \texttt{tools/sib\_test.py}: scripted, read-only-by-default runner
+  \item \texttt{sib\_test.py}: scripted, read-only-by-default runner
         for T2--T8 with a timestamped \texttt{.txt}/\texttt{.json} report
         in the log folder.
   \item Line type (rs232/rs422/rs485) from the FTDI EEPROM description,

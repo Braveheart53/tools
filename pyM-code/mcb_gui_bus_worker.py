@@ -5,14 +5,14 @@ Bus worker: runs all MCB I/O on its own thread
 ==============================================
 ===============================================================================
  Title          : Bus worker
- Filename       : bus_worker.py
+ Filename       : mcb_gui_bus_worker.py
  Version        : 0.0.2 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
  Modified       : 2026-11-26
  Language       : Python 3.12
- Requires       : qtpy with PySide6, pymcode.io
+ Requires       : qtpy with PySide6, mcb_serial, mcb_simulator
  Attribution    : AI-assisted (Claude).
  Status         : Internal draft.
 ===============================================================================
@@ -40,14 +40,18 @@ REVISION HISTORY (newest first)
 from __future__ import annotations
 
 # %% IMPORTS
+import os
+
+os.environ.setdefault("QT_API", "pyside6")   # qtpy -> PySide6
+
 from collections import deque
 from dataclasses import dataclass
 
 from qtpy.QtCore import QObject, QTimer, Signal, Slot
 
-from pymcode.datalog import TransactionLogger
-from pymcode.io.mcb_serial import LinkSettings, McbError, McbLink, Transaction
-from pymcode.io.simulator import default_simulator
+from mcb_datalog import TransactionLogger
+from mcb_serial import LinkSettings, McbError, McbLink, Transaction
+from mcb_simulator import default_simulator
 
 
 # %% COMMAND ROW

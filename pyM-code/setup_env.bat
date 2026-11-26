@@ -2,7 +2,7 @@
 rem ===========================================================================
 rem  Title     : pyM-code environment setup
 rem  Filename  : setup_env.bat
-rem  Version   : 0.0.2
+rem  Version   : 0.0.4
 rem  Author    : William W. Wallace, NRAO/GBO
 rem  Attribution: AI-assisted (Claude).
 rem
@@ -40,11 +40,11 @@ if exist ".env\python.exe" (
 )
 if errorlevel 1 goto :fail
 
-rem ---- install pyM-code itself into the environment (editable) ------------
-".env\python.exe" -m pip install -e . --no-deps --no-warn-script-location -q
-if errorlevel 1 goto :fail
+rem ---- pyM-code is plain scripts in this folder: nothing to install ---------
+rem  (0.0.1-0.0.3 installed a package; remove that if an old env has it)
+".env\python.exe" -m pip uninstall -y pymcode >nul 2>&1
 
-".env\python.exe" -m pymcode --version
+".env\python.exe" pymcode.py --version
 echo.
 echo Done. Next:
 echo   run_pymcode.bat          start the program

@@ -5,7 +5,7 @@ In-memory MCB / SIB simulator with a pyserial-compatible interface
 =================================================================
 ===============================================================================
  Title          : MCB bus simulator
- Filename       : simulator.py
+ Filename       : mcb_simulator.py
  Version        : 0.0.4 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -20,7 +20,7 @@ In-memory MCB / SIB simulator with a pyserial-compatible interface
 DESCRIPTION
 -----------
 :class:`SimulatedSerial` looks like an open :class:`serial.Serial` to
-:class:`pymcode.io.mcb_serial.McbLink`, but behind it sits a model of the
+:class:`mcb_serial.McbLink`, but behind it sits a model of the
 MCB with any number of Standard Interface Boards.  It decodes the real
 five-byte frames - including the EVEN/ODD parity rule, so a frame sent
 with the wrong parity is ignored exactly as a SIB would ignore it - and
@@ -57,7 +57,7 @@ from collections import deque
 
 import serial
 
-from pymcode.io.mcb_serial import ACK, CTRL_FLAG, DC1, SYN
+from mcb_serial import ACK, CTRL_FLAG, DC1, SYN
 
 # %% CONSTANTS
 #: Relative addresses below this are treated as analog monitor channels.
@@ -230,6 +230,6 @@ def default_simulator(ids=None) -> SimulatedSerial:
         Present IDs; default is every ID in the packaged MCB_ID.TXT.
     """
     if ids is None:
-        from pymcode.tables.device_ids import load_id_file
+        from mcb_device_ids import load_id_file
         ids = [e.id for e in load_id_file()[0]]
     return SimulatedSerial(SimulatedBus(ids))

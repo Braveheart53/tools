@@ -36,7 +36,7 @@ USAGE
 -----
 ::
 
-    python tools/bench_parity_switch.py COM1 [N]
+    python bench_parity_switch.py COM1 [N]
 
 REVISION HISTORY (newest first)
 -------------------------------
@@ -53,9 +53,9 @@ import time
 import serial
 from serial.tools import list_ports
 
-from pymcode.io.ftdi_d2xx import (D2xxSerial, d2xx_available,
+from mcb_ftdi_d2xx import (D2xxSerial, d2xx_available,
                                   serial_for_com_port)
-from pymcode.io.win32_fast import FastWin32Serial
+from mcb_win32_fast import FastWin32Serial
 
 
 # %% BENCH

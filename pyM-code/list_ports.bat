@@ -2,7 +2,7 @@
 rem ===========================================================================
 rem  Title     : pyM-code serial port report
 rem  Filename  : list_ports.bat
-rem  Version   : 0.0.2
+rem  Version   : 0.0.4
 rem  Author    : William W. Wallace, NRAO/GBO
 rem  Attribution: AI-assisted (Claude).
 rem
@@ -21,7 +21,7 @@ if not exist ".env\python.exe" (
 (
     echo pyM-code port report  %DATE% %TIME%
     echo.
-    ".env\python.exe" -m pymcode --list-ports
+    ".env\python.exe" pymcode.py --list-ports
     echo.
     echo ---- Windows PnP details for USB serial devices ----
     powershell -NoProfile -Command "Get-PnpDevice -PresentOnly | Where-Object { ($_.Class -eq 'Ports') -or (($_.InstanceId -like 'USB*') -and ($_.FriendlyName -match 'serial|uart|rs-?232')) } | Format-Table -AutoSize FriendlyName, Manufacturer, InstanceId | Out-String -Width 220"

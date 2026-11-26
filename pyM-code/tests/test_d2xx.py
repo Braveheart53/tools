@@ -16,7 +16,7 @@ Tests for the FTDI D2XX and fast Win32 back ends
 A fake ``ftd2xx`` library (:class:`FakeD2xx`) records every call and routes
 written bytes, with the parity in force when they were written, into the
 SIB simulator.  The full MCB protocol therefore runs end to end through
-:class:`~pymcode.io.ftdi_d2xx.D2xxSerial` without hardware.
+:class:`~mcb_ftdi_d2xx.D2xxSerial` without hardware.
 
 The optional hardware test opens a real FTDI adapter through D2XX and
 switches parity; it **never transmits**.  Enable it with::
@@ -34,10 +34,12 @@ import time
 import pytest
 import serial
 
-from pymcode.io import ftdi_d2xx, mcb_serial
-from pymcode.io.ftdi_d2xx import FT_PARITY, D2xxSerial
-from pymcode.io.mcb_serial import LinkSettings, McbLink, choose_backend
-from pymcode.io.simulator import SimulatedBus, SimulatedSerial
+import mcb_ftdi_d2xx as ftdi_d2xx
+
+import mcb_serial
+from mcb_ftdi_d2xx import FT_PARITY, D2xxSerial
+from mcb_serial import LinkSettings, McbLink, choose_backend
+from mcb_simulator import SimulatedBus, SimulatedSerial
 
 _PARITY_NAME = {v: k for k, v in FT_PARITY.items()}
 

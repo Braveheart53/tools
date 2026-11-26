@@ -5,7 +5,7 @@ FTDI D2XX serial back end (fast parity switching for FTDI adapters)
 ==================================================================
 ===============================================================================
  Title          : FTDI D2XX back end
- Filename       : ftdi_d2xx.py
+ Filename       : mcb_ftdi_d2xx.py
  Version        : 0.0.2 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -29,14 +29,14 @@ and also lets the program shorten the chip's **latency timer** (default
 16 ms) so replies reach the PC sooner.
 
 :class:`D2xxSerial` exposes the same small interface as
-:class:`serial.Serial` that :class:`~pymcode.io.mcb_serial.McbLink` uses
+:class:`serial.Serial` that :class:`~mcb_serial.McbLink` uses
 (``parity``, ``timeout``, ``write``, ``read``, ``flush``,
 ``reset_input_buffer``, ``close``), so the protocol code is unchanged.
 
 Notes
 -----
 * The device is opened by USB serial number (as shown by
-  ``python -m pymcode --list-ports``), so the COM number does not matter.
+  ``python pymcode.py --list-ports``), so the COM number does not matter.
   The COM port must not be open in another program at the same time.
 * The latency-timer change is a run-time setting held by the chip until it
   is unplugged; nothing is written to the adapter's EEPROM.

@@ -48,8 +48,8 @@ def _wait(app, cond, timeout=5.0):
 # %% TEST
 def test_manual_panel_on_simulator(tmp_path, monkeypatch):
     monkeypatch.setenv("APPDATA", str(tmp_path))        # isolate config/logs
-    from pymcode.config import AppConfig
-    from pymcode.gui.main_window import MainWindow
+    from mcb_config import AppConfig
+    from mcb_gui_main_window import MainWindow
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     app.setStyle("Fusion")

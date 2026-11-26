@@ -5,7 +5,7 @@ pyserial port with a lightweight parity switch (Windows SetCommState only)
 =========================================================================
 ===============================================================================
  Title          : Fast-parity Win32 serial port
- Filename       : win32_fast.py
+ Filename       : mcb_win32_fast.py
  Version        : 0.0.2 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -25,7 +25,7 @@ configuration: SetCommTimeouts, SetCommMask, GetCommState, SetCommState.
 changes parity with a single ``SetCommState`` call, skipping the call
 entirely when the parity is already right.  It works with any USB-serial
 driver (Prolific, CP210x, CH340, FTDI VCP) and is the fallback when the
-FTDI D2XX path (:mod:`pymcode.io.ftdi_d2xx`) is not available.
+FTDI D2XX path (:mod:`mcb_ftdi_d2xx`) is not available.
 
 On other operating systems the class is simply :class:`serial.Serial`.
 

@@ -5,7 +5,7 @@ Light / Dark / System theme for the pyM-code windows
 ====================================================
 ===============================================================================
  Title          : GUI theme
- Filename       : theme.py
+ Filename       : mcb_gui_theme.py
  Version        : 0.0.1 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -34,6 +34,10 @@ REVISION HISTORY (newest first)
 from __future__ import annotations
 
 # %% IMPORTS
+import os
+
+os.environ.setdefault("QT_API", "pyside6")   # qtpy -> PySide6
+
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor, QGuiApplication, QPalette
 from qtpy.QtWidgets import QWidget

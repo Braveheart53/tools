@@ -5,14 +5,14 @@ DevCtrl: base class for devices on the Monitor and Control Bus
 ==============================================================
 ===============================================================================
  Title          : Device-control base class
- Filename       : base.py
+ Filename       : mcb_devctrl.py
  Version        : 0.0.1 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
  Modified       : 2026-11-26
  Language       : Python 3.12
- Requires       : pymcode.io.mcb_serial, pymcode.tables
+ Requires       : mcb_serial, mcb_device_ids, mcb_addresses
  Attribution    : AI-assisted (Claude). Port of DEVCTRL.H / DEVCTRL.CPP
                   (J. Downs 1993, K. Finn 1997).
  Status         : Internal draft.
@@ -43,7 +43,7 @@ Legacy C++                  Python
 ==========================  ================================
 
 The legacy methods returned ``_OK_`` / ``_FAIL_``; here they return the
-data (or None) and raise :class:`~pymcode.io.mcb_serial.McbError` on
+data (or None) and raise :class:`~mcb_serial.McbError` on
 failure, while still recording the status code for panels that check it.
 
 REVISION HISTORY (newest first)
@@ -55,10 +55,10 @@ REVISION HISTORY (newest first)
 from __future__ import annotations
 
 # %% IMPORTS
-from pymcode.io.mcb_serial import (CommandFlags, CommandStatus, CommandType,
+from mcb_serial import (CommandFlags, CommandStatus, CommandType,
                                    McbCommand, McbError, McbLink, MASK_16BIT)
-from pymcode.tables.addresses import address_map
-from pymcode.tables.device_ids import McbId
+from mcb_addresses import address_map
+from mcb_device_ids import McbId
 
 # %% CONSTANTS (DEVCTRL.H misc flags)
 ON = 1         #: ``_ON_``
@@ -123,9 +123,9 @@ class DevCtrl:
         Bus connection.
     mcb : McbId
         The device's ID record (from
-        :func:`pymcode.tables.device_ids.resolve_program_devices`).
+        :func:`mcb_device_ids.resolve_program_devices`).
     table : str | None
-        Name of the address table in :mod:`pymcode.tables.addresses` that
+        Name of the address table in :mod:`mcb_addresses` that
         pre-loads :attr:`addresses` (e.g. ``"RxCtrl"``).
     """
 

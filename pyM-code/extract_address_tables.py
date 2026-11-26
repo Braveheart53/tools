@@ -7,7 +7,7 @@ Extract the legacy M.EXE MCB address tables into a Python module
 ===============================================================================
  Title          : Legacy address-table extractor
  Filename       : extract_address_tables.py
- Version        : 0.0.1 (Semantic Versioning 2.0.0)
+ Version        : 0.0.4 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
@@ -29,7 +29,7 @@ MCB address with calls of the form::
 
 There are roughly 640 such calls.  Typing them by hand would invite errors,
 so this tool reads the legacy C/C++ sources (read only), finds every call,
-and writes ``src/pymcode/tables/legacy_addresses.py``.  Each generated entry
+and writes ``mcb_legacy_addresses.py`` (project root).  Each generated entry
 keeps the source file, line number, enclosing function and trailing comment
 so any value can be traced back to the original code.
 
@@ -44,13 +44,14 @@ USAGE
 -----
 ::
 
-    python tools/extract_address_tables.py [LEGACY_SOURCE_DIR]
+    python extract_address_tables.py [LEGACY_SOURCE_DIR]
 
 The default source directory is the MgwattsCopy tree in the user's
 Downloads folder.  The output file is overwritten each run.
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.4  2026-11-26  Flat layout: lives in and writes to the project root.
 0.0.1  2026-11-26  First version.
 ===============================================================================
 """
@@ -69,8 +70,8 @@ from pathlib import Path
 DEFAULT_SRC = (Path.home() / "Downloads" / "M-Code" / "Msource"
                / "MgwattsCopy")
 
-#: Generated module, relative to the project root (parent of ``tools``).
-OUTPUT_REL = Path("src/pymcode/tables/legacy_addresses.py")
+#: Generated module, relative to the project root (this file's folder).
+OUTPUT_REL = Path("mcb_legacy_addresses.py")
 
 #: Legacy files that hold SetAddress() tables, keyed by the device-class
 #: name used in the generated module.  IFROUTER.OLD is a superseded copy
@@ -298,8 +299,8 @@ def render(tables: dict[str, list[Entry]], src_root: Path) -> str:
         "Legacy M.EXE relative MCB address tables (GENERATED - do not edit)",
         "=" * 79,
         " Title          : Legacy MCB address tables",
-        " Filename       : legacy_addresses.py",
-        " Generator      : tools/extract_address_tables.py 0.0.1",
+        " Filename       : mcb_legacy_addresses.py",
+        " Generator      : extract_address_tables.py 0.0.4",
         f" Source         : {_display_path(src_root)}",
         " Author         : William W. Wallace (application owner)",
         " Company        : NRAO/GBO",
@@ -311,7 +312,7 @@ def render(tables: dict[str, list[Entry]], src_root: Path) -> str:
         "",
         "    (name, address, literal, obj, function, file, line, comment)",
         "",
-        "Regenerate with ``python tools/extract_address_tables.py``.",
+        "Regenerate with ``python extract_address_tables.py``.",
         '"""',
         "",
         "# %% TABLES",
@@ -347,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("src", nargs="?", type=Path, default=DEFAULT_SRC)
     args = ap.parse_args(argv)
 
-    project = Path(__file__).resolve().parent.parent
+    project = Path(__file__).resolve().parent
     tables: dict[str, list[Entry]] = {}
     ok = True
     for cls, rel in SOURCE_FILES.items():

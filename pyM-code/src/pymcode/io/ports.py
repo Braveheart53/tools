@@ -6,7 +6,7 @@ USB-serial adapter discovery and selection by VID/PID
 ===============================================================================
  Title          : Serial port discovery
  Filename       : ports.py
- Version        : 0.0.1 (Semantic Versioning 2.0.0)
+ Version        : 0.0.3 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Email          : wwallace@nrao.edu
@@ -35,15 +35,19 @@ Recognised adapters (:data:`KNOWN_ADAPTERS`):
 * Prolific PL2303 family (VID 0x067B).
 * Silicon Labs CP210x (VID 0x10C4) and WCH CH340/CH341 (VID 0x1A86).
 
-The XS880 RS-232 adapter: its USB IDs are not documented in the legacy
-material and are not assumed here.  Plug it in and run
-``python -m pymcode --list-ports``; if it is not recognised, add its
-VID:PID to ``extra_adapters`` in the configuration file (see
-:mod:`pymcode.config`) and it will be ranked like a known adapter.  A
-description containing ``XS880`` is also matched by name.
+The XS880 RS-232 adapter is an FTDI FT232R (VID:PID 0403:6001), confirmed
+on 2026-11-26 from ``list_ports.bat`` on the bench PC (FTDI serial
+A101OB6Z, Windows description "USB Serial Port").  It is therefore
+recognised as a rank-0 FTDI adapter and uses the fast D2XX back end.  The
+XS880 cannot be told apart from other FT232R adapters by USB ID, so the
+label names both.  Any other adapter can be added by VID:PID through
+``extra_adapters`` in the configuration file (see :mod:`pymcode.config`);
+a description containing ``XS880`` is also matched by name.
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.3  2026-11-26  XS880 identified as FTDI FT232R (0403:6001); label
+                   updated.
 0.0.1  2026-11-26  First version.
 ===============================================================================
 """
@@ -59,7 +63,8 @@ from serial.tools import list_ports
 #: ``(vid, pid) -> (rank, label)``.  Lower rank = preferred.
 KNOWN_ADAPTERS: dict[tuple[int, int], tuple[int, str]] = {
     # FTDI - first choice.
-    (0x0403, 0x6001): (0, "FTDI FT232R / FT232BM"),
+    # 0403:6001 is also the XS880 RS-232 adapter (confirmed 2026-11-26).
+    (0x0403, 0x6001): (0, "FTDI FT232R/BM (incl. XS880)"),
     (0x0403, 0x6010): (0, "FTDI FT2232"),
     (0x0403, 0x6011): (0, "FTDI FT4232"),
     (0x0403, 0x6014): (0, "FTDI FT232H"),

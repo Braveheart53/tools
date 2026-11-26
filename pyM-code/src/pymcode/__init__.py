@@ -7,7 +7,7 @@ pyM-code: Python 3.12 re-implementation of the GBT M.EXE M&C diagnostic tool
 ===============================================================================
  Title          : pyM-code package
  Filename       : __init__.py
- Version        : 0.0.2 (Semantic Versioning 2.0.0)
+ Version        : 0.0.3 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Email          : wwallace@nrao.edu
@@ -40,6 +40,7 @@ User interface      M.CPP, *PANEL.*, GMEN library, *.SCH        ``gui``
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.3  2026-11-26  XS880 identified as FTDI FT232R (0403:6001); docs.
 0.0.2  2026-11-26  Fast FTDI: D2XX back end (about 7x faster parity
                    switch), fast Win32 switch, back-end selection.
 0.0.1  2026-11-26  First version: tables, MCB serial layer, simulator,
@@ -49,6 +50,6 @@ REVISION HISTORY (newest first)
 
 # %% VERSION
 #: Package version (Semantic Versioning 2.0.0); bumped on every update.
-__version__ = "0.0.2"
+__version__ = "0.0.3"
 
 __all__ = ["__version__"]

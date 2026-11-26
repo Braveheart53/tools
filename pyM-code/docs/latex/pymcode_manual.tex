@@ -1,8 +1,9 @@
 % =============================================================================
 %  Title     : pyM-code User and Developer Manual
 %  Filename  : pymcode_manual.tex
-%  Version   : 0.0.2 (follows the package version)
-%  History   : 0.0.2 serial back ends / FTDI D2XX; 0.0.1 first version
+%  Version   : 0.0.3 (follows the package version)
+%  History   : 0.0.3 XS880 = FTDI FT232R; 0.0.2 serial back ends / FTDI
+%              D2XX; 0.0.1 first version. 0.0.4 reserved for SIB testing.
 %  Author    : William W. Wallace, NRAO/GBO (wwallace@nrao.edu)
 %  Engine    : LuaLaTeX   ->   latexmk -lualatex pymcode_manual.tex
 %  Before    : python tools/make_doc_tables.py   (regenerates generated/*.tex)
@@ -95,6 +96,8 @@ libraries in the legacy \texttt{Msource\textbackslash TOOLS} and
         CSV transaction log, light/dark theme, threaded bus I/O, tests.
   \item 0.0.2: FTDI D2XX back end, about $7\times$ faster parity switching
         on FTDI adapters (\S\ref{sec:timing}).
+  \item 0.0.3: XS880 adapter identified as an FTDI FT232R.
+  \item 0.0.4 (reserved): first live test against an SIB card.
   \item Later: receiver, Prime Focus, IF/LO router, Converter and Analog
         rack panels (from the original \texttt{.SCH} schematics),
         ADIOS, RxCal, GPIB instruments.
@@ -218,11 +221,12 @@ the XON character; pyM-code opens the port that way.
 \toprule
 VID:PID & Adapter & Rank \\
 \midrule
-0403:6001/6010/6011/6014/6015 & FTDI FT232R/BM, FT2232, FT4232, FT232H, FT-X & 0 \\
+0403:6001 & FTDI FT232R/BM, \textbf{incl.\ XS880} & 0 \\
+0403:6010/6011/6014/6015 & FTDI FT2232, FT4232, FT232H, FT-X & 0 \\
 067B:2303/23A3/23C3/23D3 & Prolific PL2303 family & 1 \\
 10C4:EA60 & Silicon Labs CP210x & 2 \\
 1A86:7523/5523 & WCH CH340/CH341 & 2 \\
-user \texttt{extra\_adapters} & e.g.\ XS880 & 0 \\
+user \texttt{extra\_adapters} & any other adapter & 0 \\
 name contains ``XS880'', ``RS-232'', \ldots & name match & 3 \\
 \bottomrule
 \end{tabular}
@@ -234,12 +238,19 @@ adapter. If two adapters tie, pyM-code does not guess and asks via
 \emph{Options > Serial port}. (The legacy \texttt{BUGS.TXT} records a wrong
 default once grabbing the serial mouse.)
 
-\paragraph{XS880.} Its USB IDs were not available when this version was
-written. Plug it in, run \texttt{list\_ports.bat} and look at (or send)
-\texttt{ports\_report.txt}; if it is not ranked as an adapter, add its ID
-to the configuration:
+\paragraph{XS880.} The XS880 RS-232 adapter is an \textbf{FTDI FT232R}
+(VID:PID \texttt{0403:6001}), confirmed on 26~November~2026 with
+\texttt{list\_ports.bat} on the bench PC (FTDI serial \texttt{A101OB6Z}).
+It is selected automatically as a rank-0 adapter and uses the fast D2XX
+back end (\S\ref{sec:timing}); no configuration is needed. Because it
+shares its USB ID with every FT232R, it is labelled
+``FTDI FT232R/BM (incl.\ XS880)''.
+
+\paragraph{Other adapters.} If an adapter is not recognised, run
+\texttt{list\_ports.bat}, read its VID:PID from \texttt{ports\_report.txt}
+and add it to the configuration:
 \begin{lstlisting}
-"extra_adapters": {"VVVV:PPPP": "XS880 RS-232"}
+"extra_adapters": {"VVVV:PPPP": "My RS-232 adapter"}
 \end{lstlisting}
 
 \subsection{Serial back ends and timing}

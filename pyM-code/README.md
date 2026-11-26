@@ -1,4 +1,4 @@
-# pyM-code 0.0.2
+# pyM-code 0.0.3
 
 Python 3.12 re-implementation of **M.EXE**, the NRAO/GBO DOS diagnostic
 program for Green Bank Telescope RF hardware on the Monitor and Control
@@ -62,7 +62,7 @@ transmitting anything.
 | MCB_ID.TXT device table + M.H `McbId[]` | ported (`pymcode.tables.device_ids`) |
 | 478 legacy `SetAddress()` entries | extracted verbatim with file/line (`tables/legacy_addresses.py`) |
 | MCB serial protocol (MCBCOMM.C) | ported (`pymcode.io.mcb_serial`) |
-| USB adapter detection (FTDI, Prolific, CP210x, CH340, XS880 by name/config) | `pymcode.io.ports` |
+| USB adapter detection (FTDI incl. XS880, Prolific, CP210x, CH340) | `pymcode.io.ports` |
 | SIB/MCB simulator | `pymcode.io.simulator` |
 | DevCtrl base class | `pymcode.devices.base` |
 | Manual panel, Options, Light/Dark/System theme, CSV transaction log | GUI |
@@ -70,12 +70,15 @@ transmitting anything.
 
 ## XS880 adapter
 
-Its USB IDs are not in the legacy material. Plug it in and run
-`list_ports.bat`, then send `ports_report.txt`. If it is not ranked as an adapter, add
+The XS880 RS-232 adapter is an **FTDI FT232R** (VID:PID `0403:6001`),
+confirmed with `list_ports.bat` on 2026-11-26. It is selected automatically
+and uses the fast FTDI D2XX back end; no configuration is needed.
+
+Any other adapter that is not recognised: run `list_ports.bat`, then add
 its VID:PID to `extra_adapters` in `%APPDATA%\pymcode\config.json`:
 
 ```json
-"extra_adapters": {"VVVV:PPPP": "XS880 RS-232"}
+"extra_adapters": {"VVVV:PPPP": "My RS-232 adapter"}
 ```
 
 ## Regenerating the address tables

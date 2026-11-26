@@ -26,8 +26,9 @@ M.EXE was a DOS program used to exercise Green Bank Telescope RF hardware
 over the NRAO Monitor and Control Bus (MCB): Gregorian and Prime Focus
 receivers, LO/IF routers, the Converter Rack and the Analog Filter Rack.
 pyM-code re-implements it as plain Python scripts (no compiled .exe), all
-in the project root.  This file is the program to run; the other modules
-mirror the layers of the original design (legacy INFO/SYSTEM.TXT):
+in the project's python/ folder.  This file is the program to run; the
+other modules mirror the layers of the original design (legacy
+INFO/SYSTEM.TXT):
 
 ==================  =================================  =====================
 Legacy level        Legacy files                       pyM-code module(s)
@@ -49,20 +50,22 @@ User interface      M.CPP, *PANEL.*, GMEN, *.SCH       mcb_gui_main_window,
                                                        mcb_gui_theme
 ==================  =================================  =====================
 
-Tools (also in the root): sib_test.py, bench_parity_switch.py,
-extract_address_tables.py, make_doc_tables.py.  Data: data/MCB_ID.TXT and
-data/schematics/*.SCH (verbatim legacy copies).  Tests: tests/.
+Tools (also in python/): sib_test.py, bench_parity_switch.py,
+extract_address_tables.py, make_doc_tables.py.  Data (project folder):
+data/MCB_ID.TXT and data/schematics/*.SCH (verbatim legacy copies).
+Tests: python/tests/.  Run from the project folder (or use the batch
+files there):
 
 USAGE
 -----
 ::
 
-    python pymcode.py                 # GUI, auto-detect the USB adapter
-    python pymcode.py --sim           # GUI on the built-in simulator
-    python pymcode.py --list-ports    # print ports, line type, D2XX info
-    python pymcode.py --backend d2xx  # force the FTDI D2XX back end
-    python pymcode.py --echo strip    # 2-wire RS-485 echo handling
-    python pymcode.py --version
+    python python/pymcode.py                 # GUI, auto-detect adapter
+    python python/pymcode.py --sim           # GUI on the simulator
+    python python/pymcode.py --list-ports    # ports, line type, D2XX
+    python python/pymcode.py --backend d2xx  # force FTDI D2XX back end
+    python python/pymcode.py --echo strip    # 2-wire RS-485 echo
+    python python/pymcode.py --version
 
 ``run_pymcode.bat`` does the same with the project environment.  In
 Spyder, open this file and run it (F5) or run the "%% RUN" cell; an
@@ -70,9 +73,10 @@ existing QApplication (Spyder's Qt console) is reused.
 
 REVISION HISTORY (newest first)
 -------------------------------
-0.0.4  2026-11-26  Flat layout: this pymcode.py (was src/pymcode/
+0.0.4  2026-11-26  Simpler layout: this pymcode.py (was src/pymcode/
                    __init__.py + __main__.py) and every module and tool
-                   in the project root.  FTDI RS-422/RS-485 adapters:
+                   in the python/ folder; batch files in the project
+                   folder point at it.  FTDI RS-422/RS-485 adapters:
                    line type, echo handling, sib_test.py runner.
 0.0.3  2026-11-26  XS880 identified as FTDI FT232R (0403:6001); docs.
 0.0.2  2026-11-26  Fast FTDI: D2XX back end (about 7x faster parity

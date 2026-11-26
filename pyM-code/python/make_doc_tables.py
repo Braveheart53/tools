@@ -24,7 +24,7 @@ Writes ``docs/latex/generated/*.tex`` (device-ID table, one address table
 per device class, version macro) so the manual always shows exactly what
 the code uses.  Run before compiling the manual::
 
-    python make_doc_tables.py
+    python python/make_doc_tables.py
     cd docs/latex && latexmk -lualatex pymcode_manual.tex
 
 REVISION HISTORY (newest first)
@@ -45,7 +45,9 @@ from mcb_device_ids import (DeviceIndex, load_id_file,
 from mcb_legacy_addresses import LEGACY_ADDRESSES
 
 # %% PATHS
-OUT = Path(__file__).resolve().parent / "docs" / "latex" / "generated"
+#: Output folder: <project>/docs/latex/generated (this file is in python\).
+OUT = (Path(__file__).resolve().parent.parent / "docs" / "latex"
+       / "generated")
 
 
 # %% HELPERS

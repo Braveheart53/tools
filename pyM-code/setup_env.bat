@@ -44,7 +44,7 @@ rem ---- pyM-code is plain scripts in this folder: nothing to install ---------
 rem  (0.0.1-0.0.3 installed a package; remove that if an old env has it)
 ".env\python.exe" -m pip uninstall -y pymcode >nul 2>&1
 
-".env\python.exe" pymcode.py --version
+".env\python.exe" python\pymcode.py --version
 echo.
 echo Done. Next:
 echo   run_pymcode.bat          start the program

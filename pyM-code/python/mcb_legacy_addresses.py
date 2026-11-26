@@ -17,7 +17,7 @@ sources, in source order.  Each row is::
 
     (name, address, literal, obj, function, file, line, comment)
 
-Regenerate with ``python extract_address_tables.py``.
+Regenerate with ``python python/extract_address_tables.py``.
 """
 
 # %% TABLES

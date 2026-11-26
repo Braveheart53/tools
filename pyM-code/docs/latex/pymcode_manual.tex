@@ -7,7 +7,7 @@
 %              FTDI D2XX; 0.0.1 first version.
 %  Author    : William W. Wallace, NRAO/GBO
 %  Engine    : LuaLaTeX   ->   latexmk -lualatex pymcode_manual.tex
-%  Before    : python make_doc_tables.py   (regenerates generated/*.tex)
+%  Before    : python python\make_doc_tables.py   (regenerates generated/*.tex)
 %  Attribution: AI-assisted (Claude).
 % =============================================================================
 \documentclass[11pt,a4paper]{article}
@@ -144,7 +144,7 @@ To update after editing \texttt{environment.yml}:
 \subsection{Spyder}
 Set \emph{Tools > Preferences > Python interpreter} to
 \texttt{.env\textbackslash python.exe}. Every module is divided into
-\texttt{\# \%\%} cells; open \texttt{pymcode.py} and run it (F5). An existing
+\texttt{\# \%\%} cells; open \texttt{python\textbackslash pymcode.py} and run it (F5). An existing
 QApplication is reused and the theme is applied to the pyM-code window
 only, so Spyder itself is not restyled.
 
@@ -153,11 +153,11 @@ only, so Spyder itself is not restyled.
 \label{sec:use}
 
 \begin{lstlisting}
-python pymcode.py               # GUI, auto-detects the USB-serial adapter
-python pymcode.py --sim         # GUI on the built-in MCB simulator
-python pymcode.py --list-ports  # print ports with VID:PID and exit
-python pymcode.py --theme dark  # override the saved theme
-python pymcode.py --backend d2xx  # auto | d2xx | win32 | pyserial
+python python\pymcode.py               # GUI, auto-detects the USB-serial adapter
+python python\pymcode.py --sim         # GUI on the built-in MCB simulator
+python python\pymcode.py --list-ports  # print ports with VID:PID and exit
+python python\pymcode.py --theme dark  # override the saved theme
+python python\pymcode.py --backend d2xx  # auto | d2xx | win32 | pyserial
 \end{lstlisting}
 
 \subsection{Menus}
@@ -273,7 +273,7 @@ Back end & Mechanism & ms per change$^{*}$ \\
 \end{tabular}
 
 \small $^{*}$FT232R, Windows~10, measured with
-\texttt{bench\_parity\_switch.py}, which never transmits.
+\texttt{python\textbackslash bench\_parity\_switch.py}, which never transmits.
 \end{center}
 
 \texttt{auto} (the default) uses \texttt{d2xx} for FTDI adapters when FTDI's
@@ -359,7 +359,7 @@ Set it in \emph{Options > Serial port > Echo handling}, with
 RS-422 connection is still preferred for the MCB.
 
 \subsection{Scripted SIB test runner}
-\texttt{sib\_test.py} runs tests T2--T8 of the
+\texttt{python\textbackslash sib\_test.py} runs tests T2--T8 of the
 separate \emph{XS880 to SIB Test Plan} and writes a \texttt{.txt} and
 \texttt{.json} report to the log folder. It only \emph{reads} unless a flag
 allows a write:
@@ -378,9 +378,9 @@ Flag & Writes to the bus? \\
 \end{center}
 
 \begin{lstlisting}
-.env\python.exe sib_test.py --sim --sim-echo --id 57 --allow-setup --read 0-7
-.env\python.exe sib_test.py --port COM1 --id 57
-.env\python.exe sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
+.env\python.exe python\sib_test.py --sim --sim-echo --id 57 --allow-setup --read 0-7
+.env\python.exe python\sib_test.py --port COM1 --id 57
+.env\python.exe python\sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
 \end{lstlisting}
 Rehearse with \texttt{--sim} (and \texttt{--sim-echo} for a 2-wire link)
 before using real hardware.
@@ -434,7 +434,10 @@ read-back to detect corruption.
 
 \subsection{Source layout}
 \begin{lstlisting}
-pyM-code/                      (all Python scripts in the root)
+pyM-code/
+  setup_env.bat run_pymcode.bat list_ports.bat run_tests.bat
+  environment.yml  pyproject.toml  README.md  CHANGELOG.md
+  python/                      all Python scripts
   pymcode.py                   the program (run this)
   mcb_device_ids.py            MCB_ID.TXT / McbId[] table
   mcb_addresses.py             relative address look-ups
@@ -450,10 +453,9 @@ pyM-code/                      (all Python scripts in the root)
   mcb_gui_bus_worker.py   mcb_gui_theme.py
   sib_test.py  bench_parity_switch.py
   extract_address_tables.py  make_doc_tables.py
-  setup_env.bat run_pymcode.bat list_ports.bat run_tests.bat
-  environment.yml  pyproject.toml  README.md  CHANGELOG.md
+    tests/                     test_core.py, test_gui_smoke.py,
+                               test_d2xx.py, test_rs422.py
   data/        MCB_ID.TXT, schematics/*.SCH  (verbatim legacy copies)
-  tests/       test_core.py, test_gui_smoke.py, test_d2xx.py, test_rs422.py
   docs/        pymcode_manual.pdf, xs880_sib_test_plan.pdf, latex/
 \end{lstlisting}
 
@@ -461,7 +463,7 @@ pyM-code/                      (all Python scripts in the root)
 PEP~8; every file starts with the standard header block (title, version,
 author, revision history) and is divided into Spyder \texttt{\# \%\%} cells;
 docstrings in NumPy style. Versions follow Semantic Versioning, starting
-at 0.0.1 and bumped on every update (\texttt{\_\_version\_\_} in \texttt{pymcode.py} is the
+at 0.0.1 and bumped on every update (\texttt{\_\_version\_\_} in \texttt{python\textbackslash pymcode.py} is the
 single source).
 
 \subsection{Threads and memory}
@@ -483,8 +485,8 @@ lie inside block comments and are inactive; they are excluded.
 
 \subsection{Regenerating tables}
 \begin{lstlisting}
-python extract_address_tables.py   # legacy C++ -> mcb_legacy_addresses.py
-python make_doc_tables.py          # Python tables -> docs/latex/generated
+python python\extract_address_tables.py   # legacy C++ -> mcb_legacy_addresses.py
+python python\make_doc_tables.py          # Python tables -> docs/latex/generated
 cd docs\latex
 latexmk -lualatex pymcode_manual.tex
 \end{lstlisting}

@@ -44,7 +44,7 @@ USAGE
 -----
 ::
 
-    python extract_address_tables.py [LEGACY_SOURCE_DIR]
+    python python/extract_address_tables.py [LEGACY_SOURCE_DIR]
 
 The default source directory is the MgwattsCopy tree in the user's
 Downloads folder.  The output file is overwritten each run.
@@ -312,7 +312,7 @@ def render(tables: dict[str, list[Entry]], src_root: Path) -> str:
         "",
         "    (name, address, literal, obj, function, file, line, comment)",
         "",
-        "Regenerate with ``python extract_address_tables.py``.",
+        "Regenerate with ``python python/extract_address_tables.py``.",
         '"""',
         "",
         "# %% TABLES",

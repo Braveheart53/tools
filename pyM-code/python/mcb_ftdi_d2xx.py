@@ -36,7 +36,8 @@ and also lets the program shorten the chip's **latency timer** (default
 Notes
 -----
 * The device is opened by USB serial number (as shown by
-  ``python pymcode.py --list-ports``), so the COM number does not matter.
+  ``python python/pymcode.py --list-ports``), so the COM number does not
+  matter.
   The COM port must not be open in another program at the same time.
 * The latency-timer change is a run-time setting held by the chip until it
   is unplugged; nothing is written to the adapter's EEPROM.

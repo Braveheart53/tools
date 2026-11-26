@@ -164,7 +164,8 @@ _HEX_RE = re.compile(r"^([0-9A-Fa-f]+)")
 
 def default_id_file() -> Path:
     """Return the path of the packaged MCB_ID.TXT."""
-    return Path(__file__).resolve().parent / "data" / "MCB_ID.TXT"
+    # This module is in <project>\python; the data folder is <project>\data.
+    return Path(__file__).resolve().parent.parent / "data" / "MCB_ID.TXT"
 
 
 def parse_hex_id(token: str) -> int | None:

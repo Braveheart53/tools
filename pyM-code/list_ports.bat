@@ -21,7 +21,7 @@ if not exist ".env\python.exe" (
 (
     echo pyM-code port report  %DATE% %TIME%
     echo.
-    ".env\python.exe" pymcode.py --list-ports
+    ".env\python.exe" python\pymcode.py --list-ports
     echo.
     echo ---- Windows PnP details for USB serial devices ----
     powershell -NoProfile -Command "Get-PnpDevice -PresentOnly | Where-Object { ($_.Class -eq 'Ports') -or (($_.InstanceId -like 'USB*') -and ($_.FriendlyName -match 'serial|uart|rs-?232')) } | Format-Table -AutoSize FriendlyName, Manufacturer, InstanceId | Out-String -Width 220"

@@ -1,7 +1,8 @@
 # =============================================================================
 #  pyM-code project metadata and test settings
-#  pyM-code is plain Python scripts in this folder (no package, no .exe):
-#  run  python pymcode.py  (or run_pymcode.bat).  Version: pymcode.__version__
+#  pyM-code is plain Python scripts in the python\ folder (no package, no
+#  .exe): run  python python\pymcode.py  (or run_pymcode.bat).
+#  Version: __version__ in python\pymcode.py
 # =============================================================================
 [project]
 name = "pymcode"
@@ -12,5 +13,5 @@ authors = [{ name = "William W. Wallace" }]
 dependencies = ["pyserial>=3.5", "qtpy>=2.4", "PySide6>=6.6"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["python/tests"]
+pythonpath = ["python"]

@@ -1,0 +1,31 @@
+# =============================================================================
+#  pyM-code packaging metadata
+#  Version is read from src/pymcode/__init__.py (__version__).
+# =============================================================================
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pymcode"
+dynamic = ["version"]
+description = "Python re-implementation of the GBT M.EXE MCB diagnostic tool"
+requires-python = ">=3.12"
+authors = [{ name = "William W. Wallace" }]
+dependencies = ["pyserial>=3.5", "qtpy>=2.4", "PySide6>=6.6"]
+
+[project.scripts]
+pymcode = "pymcode.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "pymcode.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pymcode = ["data/*.TXT", "data/schematics/*.SCH"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

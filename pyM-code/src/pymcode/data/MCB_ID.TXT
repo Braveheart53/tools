@@ -1,0 +1,36 @@
+MCB Interfaces ID Byte Assignments:
+As of April 27, 2000
+
+01h - 1fh        Gregorian Front-Ends.
+20h - 3fh        VLBA DAR and other VLBA equipment.
+40h - 4fh        Prime Focus Front-Ends.
+50h - 7fh        Other (To be assigned).
+
+ID STRING        ID    DESCRIPTION
+
+18-26.5RX        01h   18-26.5 GHz (K-band) receiver
+12-18RX          02h   12-18 GHz  (Ku-band) receiver
+8-10.1RX         03h   8-10 GHz (X-band) receiver
+3.95-5.85RX      04h   3.95-5.85 GHz (C-BAND) receiver
+1.15-1.75RX      05h   1.15-1.75 GHz (L-BAND) receiver
+1.73-2.6RX       06h   1.73-2.6 GHz (S-BAND) receiver
+40-52RX          07h   40-52 GHz (Q-BAND) receiver
+
+PF_RX_1          40h   Prime Focus Receiver #1 (290-920 MHz)
+
+LO_ROUTER        50h   LO/Test Tone Router
+ADIOS            51h   For lab use
+IF_ROUTER        52h   IF Router
+TIME_RACK        53h   Clock Room Timing Rack Interface
+WEATHER_1        54h   Weather Interface at the Interferometer
+CONVRACK_A       55h   Converter Rack A, Equipment Room
+CONVRACK_B       56h   Converter Rack B, Equipment Room
+ANALOGRACK       57h   Analog Filter Rack, Equipment Room
+IF_RACK_MCB2     58h   Receiver Room IF Rack Interface 2
+RTPM_GBT1        59h   1st GBT RTPM
+RTPM_140         5Ah   140Ft RTPM
+RTPM_4           5Bh   Planned RTPM
+SWITCH_SIG_CTL   5Ch   Switching Signals Control
+AS_PSCTL         60h   Active Surface Power Supply Control
+HOLOGRAPHY       61h   Holography Back-End
+WEATHER_2        62h   Weather Interface at the telescope

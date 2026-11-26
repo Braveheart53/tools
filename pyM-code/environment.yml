@@ -1,0 +1,26 @@
+# =============================================================================
+#  Title     : pyM-code development environment (mamba / conda-forge)
+#  Filename  : environment.yml
+#  Version   : 0.0.1
+#  Author    : William W. Wallace, NRAO/GBO
+#
+#  Project-local environment, created INSIDE the project folder so nothing
+#  is installed system-wide or into the base environment:
+#
+#      mamba env create -p .\.env -f environment.yml
+#      mamba activate .\.env
+#      pip install -e . --no-deps
+#
+#  Update after editing this file:
+#      mamba env update -p .\.env -f environment.yml --prune
+# =============================================================================
+name: pymcode
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pyserial>=3.5        # serial I/O, USB-serial enumeration (VID/PID)
+  - qtpy>=2.4            # Qt abstraction layer
+  - pyside6>=6.6         # Qt binding targeted by qtpy
+  - pytest>=8            # test runner
+  - pip

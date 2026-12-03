@@ -1,0 +1,17 @@
+# =============================================================================
+#  pyM-code project metadata and test settings
+#  pyM-code is plain Python scripts in the python\ folder (no package, no
+#  .exe): run  python python\pymcode.py  (or run_pymcode.bat).
+#  Version: __version__ in python\pymcode.py
+# =============================================================================
+[project]
+name = "pymcode"
+version = "0.0.4"
+description = "Python re-implementation of the GBT M.EXE MCB diagnostic tool"
+requires-python = ">=3.12"
+authors = [{ name = "William W. Wallace" }]
+dependencies = ["pyserial>=3.5", "qtpy>=2.4", "PySide6>=6.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+pythonpath = ["python"]

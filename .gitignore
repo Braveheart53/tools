@@ -7,4 +7,12 @@ misc/dev.ipynb
 speedtest_output/
 /ignoreme/
 ignoreme/
-
+/prometheus-3.53.windows-amd64
+/prometheus-3.53.windows-amd64/
+prometheus-3.5.3.windows-amd64.zip
+cuda_11.8.0_522.06_windows.exe
+cuda*windows.exe
+Docker Desktop Installer.exe
+grafana_13.0.1+security-01_25720641773_windows_amd64.msi
+vulkansdk-windows-X64-1.4.350.0.exe
+Win64OpenSSL-4_0_0.exe

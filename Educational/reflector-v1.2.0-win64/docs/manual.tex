@@ -1,0 +1,294 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.90in]{geometry}
+\usepackage{xcolor,booktabs,graphicx,amsmath,hyperref,bookmark}
+\definecolor{navy}{HTML}{15354A}
+\definecolor{sea}{HTML}{006E70}
+\hypersetup{pdftitle={Offset Dual Reflector 1.2.0 | User guide},pdfauthor={William W. Wallace},colorlinks=true,urlcolor=sea,linkcolor=sea}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\pagestyle{empty}
+\newcommand{\pagehead}[2]{\noindent{\color{sea}\bfseries OFFSET DUAL REFLECTOR \hfill 1.2.0 \quad / \quad #1}\par
+{\color{navy}\rule{\linewidth}{1pt}}\par
+\phantomsection\pdfbookmark[0]{#2}{page#1}{\Huge\bfseries\color{navy}#2}\par\medskip}
+\newcommand{\topic}[1]{\par\medskip{\large\color{sea}\bfseries #1}\par}
+\begin{document}
+\pagehead{01}{Start with the Green Bank Telescope}
+William W. Wallace \hfill Python 3.12 · Qt.py · OpenGL
+
+Use the GBT reference to check the optical path. Switch to a rim-mounted array to see where power misses the secondary or the main and how well the outgoing rays align.
+
+\includegraphics[width=\linewidth]{gbt.png}
+
+\topic{First run}
+In a prepared Python 3.12 environment, launch \verb|python offset_dual_reflector_gui.py|.
+See \hyperlink{page08.0}{page 8} for offline setup. Open the local guide from \textbf{About}.
+Drag to orbit, scroll to zoom and choose a camera preset under \textbf{View}. Use \textbf{Sampling} for Dense fan and Fine integration.
+
+Click \textbf{?} for equations. Type a value and press Enter to center its slider while retaining the original width. Physical limits still apply. The green marker locates the source, red marks the primary focus and yellow marks the aim target.
+
+\vfill
+\hyperlink{page02.0}{02 Optics}\quad
+\hyperlink{page03.0}{03 Rim study}\quad
+\hyperlink{page04.0}{04 Array}\quad
+\hyperlink{page05.0}{05 Maps}\quad
+\hyperlink{page06.0}{06 Planes}\quad
+\hyperlink{page07.0}{07 Fields}\quad
+\hyperlink{page08.0}{08 Setup}\par
+\hyperlink{page09.0}{09 Optimization}\quad
+\hyperlink{page10.0}{10 Results}\quad
+\hyperlink{page11.0}{11 Positions}\quad \hyperlink{page12.0}{12 3D beams}
+
+\newpage
+\pagehead{02}{Reference optics and feed position}
+The parent surface is $z=(x^2+y^2)/(4F)$, with its vertex at the origin, focus at $(0,0,F)$ and outgoing design rays parallel to $+Z$. The memo's positive aperture-offset direction is $+X$ here. Its longitudinal coordinate maps to $F-z$.
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parameter & GBT reference\\
+\midrule
+Projected diameter, center, inner clearance & 100 m, 54 m, 4 m\\
+Prime focus & $F=60$ m, $F/D=0.60$\\
+Parent diameter and focal ratio & 208 m, $60/208\simeq0.288$\\
+Gregorian effective focal length & 190 m, $F_{\rm eff}/D=1.90$\\
+Focus spacing, eccentricity & 11 m, 0.528\\
+Axis tilt and simulator azimuth & $5.570^\circ$, $180^\circ$\\
+Secondary cut axis and cone half-angle & $17.899^\circ$, $14.99^\circ$\\
+Nominal and physical rim dimensions & 8 m, approximately $7.55\times7.95$ m\\
+\bottomrule
+\end{tabular}
+
+\topic{Reference versus experimental cuts}
+The Gregorian boundary is a cone from the design feed intersecting the ellipsoid.
+For polar angle $\gamma$ about the ellipsoid axis the range is
+$r=a(1-e^2)/(1-e\cos\gamma)$ with $a=11/(2e)$. The central ray meets the surface about 15.10 m from the feed. The nominal 8 m field labels the secondary class.
+
+Editing an optical dimension exits the reference and activates a circular cut in the local transverse plane. Gregorian cuts scale together to fit within $0.98b$, where $b=a\sqrt{1-e^2}$. The Data panel reports the effective cut. Use \textbf{Optics → Restore GBT Gregorian} to return. In reference prime mode, auto aim follows the $45.5^\circ$ feed axis.
+
+\topic{Move the array}
+With target $S$, free polar position is $P=S+r(\sin\theta\cos\phi,\sin\theta\sin\phi,-\cos\theta)$. Editing any position value releases the preset. Auto aim follows $S$. With auto aim off, the aim angles use the local conic frame. Moving the source leaves the design foci fixed.
+
+\vfill
+\href{https://library.nrao.edu/public/memos/gbt/GBT_155.pdf}{NRAO GBT Memo 155, §§1–3}\quad
+\href{https://library.nrao.edu/public/memos/gbt/GBT_165.pdf}{Memo 165, reference design}\quad
+\href{https://greenbankobservatory.org/portal/gbt/instruments/}{GBO telescope specifications}
+
+\newpage
+\pagehead{03}{Can a larger secondary help?}
+Choose \textbf{Feed → Try Cassegrain • inner rim} from startup. This experimental hyperboloid has 20 m focus spacing, eccentricity 1.45, tilt $18^\circ$ and azimuth $0^\circ$. The inner rim is $(4,0,0.0667)$ m. Auto aim follows the slice center. This experiment is separate from the GBT Gregorian design.
+
+\topic{Measured in the simulator}
+The table uses the 9 by 9 array at 16.5 GHz and 1 W total EIRP, half-wave spacing, uniform excitation, slice azimuth $0^\circ$ and fine integration. Power is in milliwatts. The transfer column divides main power by secondary power.
+
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Feed & Ø (m) & Offset (m) & Secondary & Main & Transfer & Exit RMS\\
+\midrule
+Focus & 10 & 2.5 & 3.225 & 2.333 & 72.35\% & $0.000^\circ$\\
+Rim & 10 & 0 & 1.391 & 0.499 & 35.86\% & $0.674^\circ$\\
+Rim & 10 & 2.5 & 1.259 & 0.479 & 38.05\% & $0.651^\circ$\\
+Rim & 10 & 5 & 1.105 & 0.270 & 24.45\% & $0.507^\circ$\\
+Rim & 15 & 2.5 & 2.144 & 0.479 & 22.34\% & $0.651^\circ$\\
+Rim & 20 & 2.5 & 2.714 & 0.479 & 17.64\% & $0.651^\circ$\\
+Rim & 30 & 2.5 & 3.107 & 0.478 & 15.40\% & $0.651^\circ$\\
+\bottomrule
+\end{tabular}
+
+\topic{Interpret the comparison}
+At 2.5 m offset, doubling the diameter collects more power at the secondary but delivers essentially the same power to the main. The difference is smaller than the variation between the two integration grids. A larger rim alone does not correct the changed incidence angles. Changing the cut offset also changes the auto-aim direction.
+
+Compare exit error $\sqrt{\sum P_i\theta_i^2/\sum P_i}$ relative to $+Z$ as well as transfer. Aiming error and angular spread both contribute. This is a geometric diagnostic. It cannot establish aperture efficiency, gain or a usable telescope beam.
+
+\topic{Repeat the sweep}
+The file \verb|docs/rim_comparison.csv| includes both integration settings. Run\par
+\verb|python offset_dual_reflector_gui.py --compare-rim|\par to regenerate the rows on standard output. Results describe the listed configurations only.
+
+\newpage
+\pagehead{04}{Shape the source beam}
+\topic{Choose the array}
+The startup source is a broadside $9\times9$ planar array operating at 16.5 GHz.
+The pitch is $u=\lambda/2\simeq9.085$ mm along both axes. Half-wave tracking follows frequency. Editing pitch sets a fixed physical spacing. The edge-to-edge spans between element centers are $(M-1)u$ and $(N-1)u$.
+
+For direction cosines $s,t$ along the array axes, the normalized power pattern is
+\[
+ A_M(s)=\frac{\sum_i w_i\exp(2\pi {\rm i}\,i\,u\,s/\lambda)}{\sum_i w_i},
+\qquad g=|A_M(s)A_N(t)|^2\max(0,\cos\theta)^2 .
+\]
+Indices are centered on zero. For taper fraction $T$ the weights are
+$w_i=1-T\sin^2(\pi i/(M-1))$. One or two elements use uniform weights. Each axis has its own taper. Increase taper to soften edge excitation and broaden the central lobe. Roll rotates the element axes and the assumed linear polarization together.
+
+\topic{Specify power and bandwidth}
+EIRP applies to the complete array on boresight. At 0 dBW it is 1 W. A 10 dB increase multiplies modeled powers by 10 and current amplitudes by $\sqrt{10}$.
+The far-zone incident flux magnitude at range $r$ is
+\[
+ S=\frac{10^{\mathrm{EIRP}_{\rm dBW}/10}\,g}{4\pi r^2}.
+\]
+EIRP is a directional reference. The total radiated watts would require integrating intensity over solid angle.
+
+Bandwidth defaults to 1 MHz. The Jy option reports the average over a band carrying the stated power. Changing bandwidth leaves the integrated watts fixed. Pattern and wavelength are evaluated at the center frequency. Wideband variation, element coupling, losses and back radiation are omitted.
+
+\topic{Separate display rays from power}
+The ray count and fan angles control visible geometric paths. A repeated center ray counts once per plane. Spillover in Data is a fraction of diagnostic rays. Integrated power uses a separate surface grid.
+
+\vfill
+\href{https://antenna-theory.com/arrays/arrayfactor.php}{Array factor and pattern multiplication}\quad
+\href{https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1698-0-200502-S\%21\%21PDF-E.pdf}{ITU-R BS.1698, far-field flux}
+
+\newpage
+\pagehead{05}{Read the surface maps}
+Use \textbf{Maps} to choose a quantity for each reflector independently. Hide rays to expose the surfaces. Each color scale ends at the maximum printed below the viewport. Dark cells are below eight selected decibel intervals. Compare the numbers when two surfaces have similar colors.
+
+\topic{Power and flux}
+For incidence factor $\mu=|\hat d\cdot\hat n|$ on the receiving face and area $A$, the ray-tube power is $P=S\mu A$. The secondary is ideal and lossless. Each tube follows $\hat d'=\hat d-2(\hat d\cdot\hat n)\hat n$. Only forward intersections within the dish rim contribute to its intercepted power.
+
+\begin{tabular}{@{}lp{4.47in}@{}}
+\toprule
+Selection & What is measured in each cell\\
+\midrule
+Power / cell & Sum of intercepted watts. This depends on cell size.\\
+PFD & Incident flux magnitude, $\sum_i P_i/\mu_i$ divided by cell area.\\
+Normal flux & $\sum_i P_i/A$. Integrates over the surface to give power.\\
+RMS K & Estimated RMS sheet current density on a perfect conductor.\\
+Peak K & Sinusoidal amplitude $\sqrt{2}K_{\rm rms}$.\\
+\bottomrule
+\end{tabular}
+
+\topic{Units}
+Use $10\log_{10}(P/1\,{\rm W})$ for dBW and add 30 for dBm. Density references are per square metre. For bandwidth $B$ in Hz the band-mean spectral flux in Jy is $10^{26}S/B$. In Jy mode the normal map shows the corresponding projected density and integrated power remains in watts. Zero in a logarithmic readout is negative infinity.
+
+\topic{Currents}
+For linear polarization along the M direction projected transverse to each ray, $H_{\rm rms}=\sqrt{S/\eta_0}$ with $\eta_0\simeq376.73\,\Omega$. Local physical optics gives $\mathbf K=2\hat n\times\mathbf H_i$. Cell mean squares add without interference. The maximum in Data is the largest cell value. This is an estimate in A/m and does not give wire current, resistive loss or surface heating.
+
+\vfill
+\href{https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/}{MIT 6.013, electromagnetic fields and boundary conditions}
+
+\newpage
+\pagehead{06}{Measure crossings and spillover}
+\includegraphics[width=\linewidth]{planes-and-fields.png}
+
+\textbf{Feed plane.} The center moves along the line from the source to its target. The plane is perpendicular to that line. A midpoint calculation samples direct illumination and tests reflector shadows.
+
+\textbf{Return plane.} The center moves from the secondary target toward the main aperture center. The plane measures secondary-reflected rays up to the main surface. Rays missing the dish continue beyond its rim. Prime mode has no return leg.
+
+\textbf{Horizontal plane.} The center is above or below the aperture center at a specified global $z$. Start at $-5$ m. The map adds absolute direct, secondary and main-reflected crossings. The dish is opaque. Below-dish crossings can be spillover. Multiple crossings count separately, so this is an unsigned diagnostic.
+
+Each transparent square has $64^2$ cells. Set its width independently. Use \textbf{Maps → Plane plot} for power per cell, PFD or normal flux. The power sum covers only the selected square. A grazing plane can show high PFD at weak normal flux. Keep probes clear of the source itself. The probes do not perturb the rays.
+
+\newpage
+\pagehead{07}{Compare the three field regions}
+Choose Array, Secondary or Main in \textbf{Fields}. Each check box adds a normalized angular cut. Use Cut rotation at $0^\circ$ and $90^\circ$ to examine orthogonal directions. Manual half-span overrides Auto span. The source axis is boresight for the array and the power-weighted mean outgoing direction for a reflector.
+
+\topic{Distances in the viewport}
+With characteristic size $D_s$, the conventional transitions are
+\[
+ R_1=0.62\sqrt{D_s^3/\lambda},\qquad R_2=2D_s^2/\lambda.
+\]
+The simulator uses array diagonal or nominal reflector diameter. Orange arcs mark $R_1$ and cyan arcs mark $R_2$. Choose \textbf{View → Field limits} to frame both. The array starts near 0.152 and 1.163 m. For the 100 m dish the far boundary is about 1,101 km. Fraunhofer can be selected independently of camera zoom.
+
+\topic{How to read the curves}
+Reactive samples $0.75R_1$ and Fresnel samples $\sqrt{R_1R_2}$. Both use spherical phase and the $1/r$, $1/r^2$ and $1/r^3$ terms of ideal electric dipoles. The far field uses the array factor or phased current sum with phase $k(L_i-\hat s\cdot\mathbf x_i)$. Each trace is normalized to the largest amplitude within its displayed angular range. A 0 dB peak is relative. Use Maps for physical levels.
+
+\topic{Model limits}
+Finite array cuts model ideal dipoles, while the far array and flux calculations use a forward cosine element. Reflector cuts use approximate induced currents, with a deterministic sample cap of 4,096 or 12,288 patches. Fine integration increases first-surface sampling from $4^2$ to $8^2$ points per map cell. Large electrical apertures can produce unstable sidelobes, phase aliasing and noisy peaks.
+
+The reactive plot is an isolated-source approximation. It cannot predict coupling, reactive power, or a full-wave solution. Flux maps always use the center-frequency ray model, including inside the nominal far boundary. Verify designs with appropriate electromagnetic simulation and measurements.
+
+\vfill
+\href{https://standards.nasa.gov/sites/default/files/standards/GSFC/A/0/GSFC-STD-87151A_Adm-Ext.pdf}{NASA GSFC-STD-8715.1A, Appendix A}\quad
+\href{https://kirkmcd.princeton.edu/examples/nearzone.pdf}{Princeton, Hertzian dipole near zone}
+
+\newpage
+\pagehead{08}{Environment and verification}
+Use an existing Python 3.12 environment with NumPy, SciPy, PySide6, Qt.py, PyQtGraph and PyOpenGL. A desktop OpenGL driver is required. The launcher uses the selected interpreter. Windows users can run \texttt{Run.cmd} from their prepared environment.
+
+\topic{Set up a separate environment if needed}
+The mamba definition is in \verb|env/reflector-py312.yml|. From the project root:
+\begin{verbatim}
+mamba env create -f env/reflector-py312.yml
+mamba activate reflector-py312
+python offset_dual_reflector_gui.py
+\end{verbatim}
+For an offline installation, activate a clean Windows x64 CPython 3.12 environment and run the following single command.
+{\small\begin{verbatim}
+python -m pip install --no-index --find-links env/wheels -r env/requirements.txt
+\end{verbatim}}
+Keep a single compatible Qt installation in the running environment. Avoid mixing the wheel set with an existing conda Qt stack. Use a fresh PySide6 kernel in Spyder.
+
+\topic{Run the checks}
+\begin{verbatim}
+python offset_dual_reflector_gui.py --verify
+\end{verbatim}
+Check the interpreter, Qt.py location, OpenGL renderer and three field emitters. Look for \texttt{PASS 1.2.0} and a clean rendering log. The tests compare legacy ray geometry with \texttt{reference.txt}, check GBT dimensions and verify RF scaling. Update timings exclude rendering and deferred map and field work.
+
+If only QtMultimedia and QtMultimediaWidgets warn, the simulator can still operate. QtCore or QtGui failures require a compatible Qt installation. Leave the project intact when extracting, including tests and documentation.
+
+\topic{Rebuild the guide}
+From \texttt{docs}, run \texttt{lualatex manual.tex} twice. Retain the supporting PNGs, comparison CSV, package notices and license texts when sharing.
+
+
+\newpage
+\pagehead{09}{Optimize a Cassegrain design}
+Use \textbf{Optics → Optimize Cassegrain} or Ctrl+Shift+O. From a Cassegrain scene the search starts with the current setup. From another mode it previews the inner-rim experiment with the current primary and array. Your scene stays unchanged during the search.
+
+\includegraphics[width=\linewidth]{optimizer.png}
+
+\textbf{Choose what can move.} Uncheck any fixed row. Lock feed position holds all three global coordinates. By default the source can move up to 5 m in each coordinate. Double-click bounds to edit them. Varying either aim angle selects manual conic-frame pointing. Clearing both retains the current auto/manual mode.
+
+\textbf{Run and review.} The depth choices use 8, 24 or 60 generations of differential evolution. Stop discards the pending search. Check the power, uniformity and exit RMS together. Save JSON records the bounds, settings and modeled performance.
+
+\textbf{Apply result} transfers the candidate to the live scene as a free source and enables fine integration. Use \textbf{Optics → Undo optimization} to restore the previous geometry and feed. Undo stores one previous design. Inspect the maps and fields before accepting a physical layout.
+
+\newpage
+\pagehead{10}{Compare power and spillover}
+The search holds primary geometry, array, frequency and EIRP fixed. Modeled radiated power $P_r$ comes from integrating the forward array pattern over solid angle and scaling by EIRP divided by $4\pi$. For secondary power $P_s$ and main power $P_m$,
+\[
+ C=P_m/P_r,\qquad L=1-C,\qquad L_s=1-P_m/P_s.
+\]
+$L$ includes both missed reflectors. $L_s$ measures the fraction of secondary power that misses the main. Both are separate from the visible fan count.
+
+The objective is $C(1-w+wU)$ with $w=0.30$ by default. For eight rings and 24 sectors, $U=(\sum_i\sqrt{a_i p_i})^2$ uses projected area fractions $a_i$ and main power fractions $p_i$. A uniform aperture has $U=1$. The exit RMS limit defaults to $1^\circ$. Set a tighter limit if collimation is critical.
+
+\topic{Inner-rim study at 16.5 GHz}
+With the page 3 starting geometry, a 9 by 9 half-wave array and 0 dBW EIRP, estimated radiated power is 3.779 mW. Standard depth, default bounds and seed 120 gave the following fine-grid results.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Feed & Main mW & Total spill & Return spill & $U$ & Exit RMS\\
+\midrule
+Start & 0.479 & 87.33\% & 61.95\% & 0.998 & $0.651^\circ$\\
+Fixed rim & 2.503 & 33.76\% & 2.92\% & 0.898 & $0.971^\circ$\\
+Movable & 2.667 & 29.41\% & 0.49\% & 0.944 & $0.729^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both proposals increase power but reduce uniformity and increase exit error. Results are in \texttt{fixed-rim.json} and \texttt{movable-rim.json}. The latter feed is approximately $(4.768,-0.410,4.455)$ m.
+
+\topic{Numerical safeguards}
+The initial grid uses one point per cell. At most ten distinct finalists are checked with $4^2$ and $8^2$ samples per cell. Power and score must improve, return spill cannot increase and the RMS limit must hold on both grids. The gain must exceed combined grid variation, which must stay below 2\% of proposed power. If no candidate passes, the current scene remains unchanged. This is a bounded search with approximate optical clearance checks. It does not resolve mechanical fit, blockage from support structures or global optimality.
+
+\newpage
+\pagehead{11}{Switch coordinates independently}
+Open \textbf{Positions}. Each selector changes only the representation of its row. Use \textbf{Move} or press Enter to commit coordinates. Switching representations discards uncommitted edits. Distances are in metres and angles in degrees.
+
+\includegraphics[width=\linewidth]{positions.png}
+
+\textbf{Aperture and slice.} The main center uses global projected XY, with radius at least $D/2$. The cut uses the conic's local transverse coordinates. The surface fixes height. For both, $(x,y)=r(\cos\phi,\sin\phi)$. Moving either exits the GBT reference mode.
+
+\textbf{Focus and feed.} Cartesian XYZ is global. The polar origin is the primary focus for the secondary focus and the current aim target for the feed. The displacement is $r(\sin\theta\cos\phi,\sin\theta\sin\phi,-\cos\theta)$. Free feed position remains target-relative if you subsequently move the cut. Use the optimizer lock to keep the feed at a fixed world point during the search.
+
+\textbf{Planes.} Plane centers use the global vertex in both modes. Move pins the center. Follow restores the active path or height setting. Editing the corresponding position slider also releases the pin. A probe must be enabled under Planes to appear in the scene.
+
+\newpage
+\pagehead{12}{Overlay beams on the ray traces}
+Select \textbf{Fields → 3D far-field overlays}. Enable any combination of cyan array, amber secondary and violet main beams. Use \textbf{View → Show rays} to retain the ray fan. The Fraunhofer checkbox above these controls independently toggles a two-dimensional cut for the selected emitter.
+
+\includegraphics[width=\linewidth]{overlays.png}
+
+\textbf{Independent scale.} Each slider and entry sets the drawing length at that emitter's peak. The startup lengths are 12, 40 and 85 display metres. The radial plot uses $R=L\max(0,1+g_{\rm dB}/30)$, where $g_{\rm dB}$ is the field magnitude in dB relative to its own maximum in the sampled cone. It shows direction and relative pattern, not propagation distance or absolute power.
+
+\textbf{Angle and resolution.} A 41 by 64 polar grid samples the same model as the far-field cuts. Auto span uses each emitter's size. For visibility, Expand narrow beams maps half-spans below $45^\circ$ to $45^\circ$. The legend reports the original span and angular factor. Turn expansion off for true directions. Use a smaller manual span or fine integration to check narrow features. The plot excludes directions beyond the chosen cone.
+
+\textbf{Changing any display scale leaves the optical model unchanged.} Return to
+\hyperlink{page07.0}{page 7} for field assumptions and limitations.
+\end{document}
+

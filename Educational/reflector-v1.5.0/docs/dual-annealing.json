@@ -1,0 +1,245 @@
+{
+  "version": "1.4.0",
+  "seed": 120,
+  "grid": "q=8, cross-check q=4",
+  "start": {
+    "main_az": 0.0,
+    "D": 100.0,
+    "F": 60.0,
+    "hc": 4.0,
+    "D_sub": 10.0,
+    "interfocal": 20.0,
+    "eccentricity": 1.45,
+    "sub_tilt_deg": 18.0,
+    "sub_az_deg": 0.0,
+    "slice_r": 2.5,
+    "slice_az_deg": 0.0,
+    "feed_half_angle": 22.0,
+    "sub_type": "Cassegrain",
+    "auto_aim": true,
+    "feed_aim_theta": 17.22462297337065,
+    "feed_aim_phi": 0.0,
+    "rays_per_plane": 17,
+    "num_planes": 4,
+    "plane_span_deg": 135.0,
+    "plane_start_deg": 0.0,
+    "dbi": true,
+    "metal_main": "PEC",
+    "metal_sub": "PEC",
+    "distance": 58.13952603211833,
+    "polar": 0.7753770266293487,
+    "az": 0.0,
+    "GHz": 16.5,
+    "M": 9,
+    "N": 9,
+    "half": true,
+    "pitch": 9.08461993939394,
+    "taper_m": 0.0,
+    "taper_n": 0.0,
+    "roll": 0.0,
+    "eirp": 0.0,
+    "band": 1.0,
+    "first": false,
+    "second": false,
+    "horizontal": false,
+    "along1": 50.0,
+    "along2": 50.0,
+    "height": -5.0,
+    "width1": 15.0,
+    "width2": 80.0,
+    "width3": 150.0,
+    "fine": false,
+    "cut_span": 20.0,
+    "cut_angle": 0.0,
+    "autoscale": true,
+    "dx": 0.7867713335070343,
+    "dy": 0.0,
+    "dz": -58.13420230903781,
+    "array_scale": 12.0,
+    "secondary_scale": 40.0,
+    "main_scale": 85.0,
+    "cone": false,
+    "X": 4.0,
+    "Y": 0.0,
+    "Z": 0.06666666666666667
+  },
+  "proposal": {
+    "main_az": 0.0,
+    "D": 100.0,
+    "F": 60.0,
+    "hc": 4.0,
+    "D_sub": 15.404993807031701,
+    "interfocal": 26.513123847779525,
+    "eccentricity": 1.9155990821679882,
+    "sub_tilt_deg": 4.690912968696736,
+    "sub_az_deg": 0.21104669651231234,
+    "slice_r": 4.698303607286782,
+    "slice_az_deg": 5.585827553961778,
+    "feed_half_angle": 22.0,
+    "sub_type": "Cassegrain",
+    "auto_aim": false,
+    "feed_aim_theta": 5.620599988719249,
+    "feed_aim_phi": 0.5498227701955329,
+    "rays_per_plane": 17,
+    "num_planes": 4,
+    "plane_span_deg": 135.0,
+    "plane_start_deg": 0.0,
+    "dbi": true,
+    "metal_main": "PEC",
+    "metal_sub": "PEC",
+    "distance": 54.586234116847265,
+    "polar": 1.287105552942207,
+    "az": -157.14574641254805,
+    "GHz": 16.5,
+    "M": 11,
+    "N": 13,
+    "half": false,
+    "pitch": 12.53895746364409,
+    "taper_m": 52.00540369087618,
+    "taper_n": 28.797870669778447,
+    "roll": 16.71521514291726,
+    "eirp": 0.0,
+    "band": 1.0,
+    "first": false,
+    "second": false,
+    "horizontal": false,
+    "along1": 50.0,
+    "along2": 50.0,
+    "height": -5.0,
+    "width1": 15.0,
+    "width2": 80.0,
+    "width3": 150.0,
+    "fine": false,
+    "cut_span": 20.0,
+    "cut_angle": 0.0,
+    "autoscale": true,
+    "dx": -1.12987785474742,
+    "dy": -0.47621635594423456,
+    "dz": -54.57246145332775,
+    "array_scale": 12.0,
+    "secondary_scale": 40.0,
+    "main_scale": 85.0,
+    "cone": false,
+    "X": 4.0,
+    "Y": 0.0,
+    "Z": 0.06666666666666667
+  },
+  "before": {
+    "emitted_W": 0.003778957634483567,
+    "secondary_W": 0.0012587188515341267,
+    "main_W": 0.0004788992913939039,
+    "spill": 0.8732721195326789,
+    "return_spill": 0.619534345727625,
+    "uniformity": 0.9980418469577284,
+    "rms_deg": 0.651258534323488,
+    "score": 0.12665343469191773,
+    "valid": true
+  },
+  "after": {
+    "emitted_W": 0.0012718113975559162,
+    "secondary_W": 0.0011689184559699147,
+    "main_W": 0.001108004956437139,
+    "spill": 0.12879774582423908,
+    "return_spill": 0.05211099133705821,
+    "uniformity": 0.6303927150191684,
+    "rms_deg": 0.9789214894682864,
+    "score": 0.7746014442252358,
+    "valid": true
+  },
+  "evaluations": 405,
+  "bounds": {
+    "D_sub": [
+      4.0,
+      16.0
+    ],
+    "interfocal": [
+      8.0,
+      32.0
+    ],
+    "eccentricity": [
+      1.05,
+      2.0
+    ],
+    "sub_tilt_deg": [
+      -2.0,
+      38.0
+    ],
+    "sub_az_deg": [
+      -20.0,
+      20.0
+    ],
+    "slice_r": [
+      0.0,
+      7.5
+    ],
+    "slice_az_deg": [
+      -30.0,
+      30.0
+    ],
+    "feed_aim_theta": [
+      1.22462297337065,
+      33.22462297337065
+    ],
+    "feed_aim_phi": [
+      -35.0,
+      35.0
+    ],
+    "taper_m": [
+      0.0,
+      60.0
+    ],
+    "taper_n": [
+      0.0,
+      60.0
+    ],
+    "M": [
+      5,
+      13
+    ],
+    "N": [
+      5,
+      13
+    ],
+    "pitch": [
+      5.08461993939394,
+      13.08461993939394
+    ],
+    "roll": [
+      -45.0,
+      45.0
+    ]
+  },
+  "generations": 8,
+  "max_angle": 1.0,
+  "weight": 0.3,
+  "coarse_check": {
+    "emitted_W": 0.0012718113975559162,
+    "secondary_W": 0.0011689537994229375,
+    "main_W": 0.0011078876659144762,
+    "spill": 0.1288899690287867,
+    "return_spill": 0.052239988901706,
+    "uniformity": 0.6298647615419509,
+    "rms_deg": 0.9789972565786701,
+    "score": 0.7743814752601947,
+    "valid": true
+  },
+  "method": "Dual annealing",
+  "advice": {
+    "parameter": "feed_aim_theta",
+    "delta": 0.1,
+    "value": 5.720599988719249,
+    "uniformity": 0.6334114252943256,
+    "main_W": 0.0011122766466247318,
+    "rms_deg": 0.9915374274298601,
+    "theta": 5.720599988719249,
+    "phi": 0.5498227701955329
+  },
+  "flatness": {
+    "theta": 5.12059998871925,
+    "phi": 0.5498227701955332,
+    "before": 0.1051313709948758,
+    "ripple": 0.07146709472737456,
+    "center_dbi": 41.1570811017316,
+    "watts": 0.0010813172697730399
+  }
+}

@@ -2,16 +2,35 @@
 
 All notable changes. Versions follow Semantic Versioning 2.0.0.
 
-## Next version (number not assigned) - live SIB test
+## Next version (0.0.7) - first live SIB test
 
-The first live test against an SIB card (bus poll, read/write, timing of the
-D2XX back end on real frames) will go into the next version after 0.0.4,
-following `docs/xs880_sib_test_plan.pdf` and using `python\sib_test.py`.
+Runs T0-T10 of `docs/xs880_sib_test_plan.pdf` on real hardware once the
+plan's Section 3 answers are in `data/sib_test_answers.json`, with the XS880
+plus the RS-232/RS-422 converter or one of the FTDI USB-RS485 adapters on
+order. Defaults tuned from T7/T8; working pin-out documented. See `PLAN.md`.
 
-Planned set-up: the XS880 (FTDI FT232R) connected **directly** to the SIB,
-without the RS-232/RS-422 converter used with M.EXE. Confirm first that the
-XS880 link is 4-wire full-duplex RS-422; a 2-wire RS-485 link echoes the
-PC's own bytes (0.0.4 detects and strips that, but 4-wire is preferred).
+## 0.0.6 - 2026-12-20 (patch)
+
+### Fixed
+- `sync_project.bat check` (and `pull`, which ends with a check) could report "All files match the manifest" without checking anything when started from PowerShell 7: the inner Windows PowerShell 5.1 inherited pwsh's `PSModulePath`, `Get-FileHash` was not found, and the error was not counted. Found when the desktop pulled 0.0.5. Now the check and the manifest writer clear the inherited `PSModulePath`, hash with .NET (`SHA256`) only, count every missing, different or unreadable file as a failure, fail on an empty or unreadable manifest, and report "All N files match". Manifest format unchanged.
+
+## 0.0.5 - 2026-12-20
+
+### Added
+- **Start-up choice**: at start pyM-code asks whether to start **exactly like M.EXE** (legacy `InitSystem()` in M.CPP: open the saved COM port with M.EXE's own error message if it fails, load MCB_ID.TXT; no bus traffic until INIT / Poll) or **manually** (open nothing, port dialog). "Remember my choice", Options > Start-up mode, `--startup ask|legacy|manual|auto` (`auto` = the 0.0.1-0.0.4 behaviour); config key `startup_mode`.
+- **Live-test safety gate** in `sib_test.py`: the test plan's Section 3 answers live in `data/sib_test_answers.json` (ships blank). On a real port nothing is transmitted until the answers the requested steps need are recorded (A1-A3 before any byte; B1-B3 and C1 before talking to a SIB; C1 for `--allow-setup`, C2 for `--allow-poll`/`--error-checks`, C3 list for `--read`, exactly C4 for `--write`). Writes to registers the legacy tables name as cryo, noise-cal, LO, attenuator, switch, bias, laser or power controls on that device are refused unless `--allow-protected`. `--check` shows the gate result without opening the port; refusal exits with code 3. `--answers FILE` for another file.
+- `sib_test.py` steps **T1 `--loopback`**, **T8 `--sweep`** (FTDI latency x reply timeout grid, picks the fastest error-free pair), **T9 `--error-checks`** (init an absent ID, `--absent-id`), **T10 `--soak MIN`**; every report ends with a **results record** in the layout of the test plan's Appendix A; all transactions go to the CSV transaction log.
+- `run_sib_test.bat` (pass-through; with no arguments shows the options and the gate result).
+- **Python 3.8, 3.12, 3.14 and 3.15** environment files in `envs\`; `setup_env.bat [3.8|3.12|3.14|3.15]`. Test suite passes on all four.
+- `docs\INSTALL.md`: installing Miniforge (mamba) with download links, creating the environment per Python version, FTDI D2XX driver link.
+- `sync_project.bat push|pull|check`: keeps the laptop and the desktop at the same release through `G:\My Drive\Claude\Projects\pyM-code` (newer files win, nothing deleted, `SYNC_MANIFEST.txt` with SHA-256 of every file).
+- `PLAN.md` (full plan to M.EXE parity) and `PROGRESS.md` (resume notes).
+- `python\tests\test_live_test_tools.py` (20 tests). Suite: 58 passed, 1 skipped (live FTDI test, opt-in).
+
+### Changed
+- Python 3.8 compatibility: `functools.lru_cache` instead of `functools.cache`; the generated `mcb_legacy_addresses.py` imports `annotations` from `__future__`.
+- Test plan updated: the XS880 is RS-232 and needs the converter (or a USB-RS485 adapter instead); answers file and gate; T1/T8/T9/T10 commands.
+- Manual: start-up modes, Python versions, Miniforge install, safety gate, two-computer sync.
 
 ## 0.0.4 - 2026-11-26
 

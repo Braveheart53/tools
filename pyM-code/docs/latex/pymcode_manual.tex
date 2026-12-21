@@ -1,8 +1,10 @@
 % =============================================================================
 %  Title     : pyM-code User and Developer Manual
 %  Filename  : pymcode_manual.tex
-%  Version   : 0.0.4 (follows the package version)
-%  History   : 0.0.4 FTDI RS-422/485 adapters, echo handling, SIB test
+%  Version   : 0.0.6 (follows the package version)
+%  History   : 0.0.6 sync check fixed for PowerShell 7; 0.0.5 start-up choice (like M.EXE / manual), live-test
+%              safety gate and T1/T8/T9/T10, Python 3.8/3.12/3.14/3.15,
+%              two-computer sync; 0.0.4 FTDI RS-422/485 adapters, echo handling, SIB test
 %              runner; 0.0.3 XS880 = FTDI FT232R; 0.0.2 serial back ends /
 %              FTDI D2XX; 0.0.1 first version.
 %  Author    : William W. Wallace, NRAO/GBO
@@ -47,7 +49,7 @@
        \large Python re-implementation of the GBT M.EXE\\
        Monitor and Control Bus diagnostic program}
 \author{William W. Wallace\\NRAO / Green Bank Observatory}
-\date{26 November 2026}
+\date{20 December 2026}
 
 % %% DOCUMENT ----------------------------------------------------------------
 \begin{document}
@@ -55,8 +57,8 @@
 \begin{abstract}
 M.EXE was the DOS program used from 1992 to 2000 to exercise Green Bank
 Telescope receivers, LO and IF routers and equipment-room racks over the
-NRAO Monitor and Control Bus (MCB). pyM-code re-implements it in Python~3.12
-for modern PCs with USB-serial adapters. Version \pymversion{} provides the
+NRAO Monitor and Control Bus (MCB). pyM-code re-implements it in Python
+(3.12 reference; 3.8, 3.14 and 3.15 also supported) for modern PCs with USB-serial adapters. Version \pymversion{} provides the
 device and address tables, the MCB serial protocol, adapter detection, a
 bus simulator, the device-control base class and the Manual panel.
 \end{abstract}
@@ -100,7 +102,12 @@ libraries in the legacy \texttt{Msource\textbackslash TOOLS} and
   \item 0.0.4: FTDI RS-422/RS-485 adapters (line type, echo handling for
         2-wire links) and the scripted SIB test runner
         (\S\ref{sec:rs422}).
-  \item Next version: first live test against an SIB card.
+  \item 0.0.5: start-up choice---exactly like M.EXE or manual
+        (\S\ref{sec:startup}); live-test safety gate and the remaining
+        scripted tests (\S\ref{sec:sibtest}); environments for Python 3.8,
+        3.12, 3.14 and 3.15; two-computer sync (\S\ref{sec:sync}).
+  \item Next version: first live test against an SIB card (needs the test
+        plan's Section~3 answers). The full plan is in \texttt{PLAN.md}.
   \item Later: receiver, Prime Focus, IF/LO router, Converter and Analog
         rack panels (from the original \texttt{.SCH} schematics),
         ADIOS, RxCal, GPIB instruments.
@@ -111,7 +118,36 @@ libraries in the legacy \texttt{Msource\textbackslash TOOLS} and
 \label{sec:install}
 
 The environment is created \emph{inside} the project folder with mamba
-(Miniforge), so nothing is installed system-wide.
+(Miniforge), so nothing is installed system-wide. Release archives contain
+no environment; they carry one environment file per supported Python
+version. \texttt{docs\textbackslash INSTALL.md} has the same steps with
+download links.
+
+\subsection{Installing mamba (Miniforge)}
+Download the Miniforge installer from
+\url{https://conda-forge.org/download/} or
+\url{https://github.com/conda-forge/miniforge/releases/latest}
+(Windows: \texttt{Miniforge3-Windows-x86\_64.exe}). Install for
+\emph{Just Me} into the default \path{%USERPROFILE%\miniforge3}; do not add
+it to PATH. mamba documentation: \url{https://mamba.readthedocs.io/}.
+
+\subsection{Python versions}
+\begin{center}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Python & Environment file & Notes \\
+\midrule
+3.8  & \texttt{envs\textbackslash environment\_py38.yml}  & end-of-life; PySide6 6.6 \\
+3.12 & \texttt{environment.yml} (= \texttt{envs\textbackslash environment\_py312.yml}) & reference \\
+3.14 & \texttt{envs\textbackslash environment\_py314.yml} & \\
+3.15 & \texttt{envs\textbackslash environment\_py315.yml} & newest (3.15.0, Oct 2026) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The test suite passes on all four (0.0.5). \texttt{setup\_env.bat 3.8}
+(or \texttt{3.14}, \texttt{3.15}) builds \texttt{.env} from the matching
+file; with no argument it uses Python 3.12. To change the version of an
+existing \texttt{.env}, delete the folder first.
 
 \subsection{With the batch files (recommended)}
 \begin{enumerate}[nosep]
@@ -119,8 +155,8 @@ The environment is created \emph{inside} the project folder with mamba
   \item Double-click \texttt{setup\_env.bat}. It looks for mamba in
         \path{%USERPROFILE%\miniforge3} (and other usual places), creates
         \texttt{.env} from \texttt{environment.yml}---or updates it if it
-        already exists---and installs pyM-code into it. It ends by printing
-        the version.
+        already exists. Nothing is installed into it: pyM-code runs from
+        the \texttt{python} folder. It ends by printing the version.
   \item Use \texttt{run\_pymcode.bat} to start the program
         (\texttt{run\_pymcode.bat --sim} for the simulator),
         \texttt{list\_ports.bat} to list serial adapters (it writes
@@ -133,7 +169,7 @@ The environment is created \emph{inside} the project folder with mamba
 cd %USERPROFILE%\Claude\Projects\pyM-code
 %USERPROFILE%\miniforge3\condabin\mamba.bat env create -p .\.env -f environment.yml
 %USERPROFILE%\miniforge3\condabin\mamba.bat activate .\.env
-pytest                     # 38 tests, no hardware needed
+pytest                     # 59 tests, no hardware needed
 set PYMCODE_HW_PORT=COM1   # optional: live FTDI test (never transmits)
 \end{lstlisting}
 
@@ -158,13 +194,36 @@ python python\pymcode.py --sim         # GUI on the built-in MCB simulator
 python python\pymcode.py --list-ports  # print ports with VID:PID and exit
 python python\pymcode.py --theme dark  # override the saved theme
 python python\pymcode.py --backend d2xx  # auto | d2xx | win32 | pyserial
+python python\pymcode.py --startup legacy  # ask | legacy | manual | auto
 \end{lstlisting}
+
+\subsection{Start-up: like M.EXE, or manual}
+\label{sec:startup}
+At start pyM-code asks how to start (tick \emph{Remember my choice} to stop
+asking; change it later in \emph{Options > Start-up mode}, or for one run
+with \texttt{--startup}):
+\begin{description}[nosep]
+  \item[Like M.EXE] Exactly the legacy \texttt{InitSystem()} of
+    \texttt{M.CPP}: the configuration is loaded, the saved serial port is
+    opened (if that fails, M.EXE's own message appears: \emph{Cannot
+    initialize default COM\ldots{} Select new COM from Options menu.}),
+    and \texttt{MCB\_ID.TXT} is loaded with its error report. Nothing is
+    sent on the bus at start: as in M.EXE a SIB is initialised only by
+    INIT on the Manual panel, by picking a device after Poll, or (later
+    versions) by opening its device panel.
+  \item[Manual] Nothing is opened. The serial-port dialog appears; choose
+    the adapter and line type, then do every bus step by hand.
+  \item[Auto] (\texttt{--startup auto} or the menu) The behaviour of
+    0.0.1--0.0.4: the saved adapter, or the best one found, is opened.
+\end{description}
+The simulator (\texttt{--sim}) always starts directly.
 
 \subsection{Menus}
 The legacy root menu \emph{Options | Panels | Adios | ManUal | RxCal | Exit}
 becomes:
 \begin{description}[nosep]
-  \item[Options] Serial port\ldots, Use simulator, Log transactions to CSV, Exit.
+  \item[Options] Serial port\ldots, Use simulator, Log transactions to CSV,
+    Start-up mode, Exit.
   \item[Panels] The eleven legacy panels (greyed until ported).
   \item[Tools] Manual; ADIOS and RxCal (later).
   \item[View] Theme: Light / Dark / System; Transactions dock.
@@ -358,32 +417,79 @@ Set it in \emph{Options > Serial port > Echo handling}, with
 \texttt{--echo}, or as \texttt{echo} in the configuration. A 4-wire
 RS-422 connection is still preferred for the MCB.
 
+\paragraph{Which adapter for the first live test.} The XS880 is RS-232
+and needs the RS-232/RS-422 converter, exactly as M.EXE did. FTDI USB to
+RS-485 adapters are on order; most are 2-wire (half duplex), while the
+MCB has separate transmit and receive pairs, so check from the adapter's
+datasheet and the SIB pin-out whether a 4-wire mode or a 2-wire SIB
+connection applies before the first transmission (see \texttt{PLAN.md}).
+
 \subsection{Scripted SIB test runner}
-\texttt{python\textbackslash sib\_test.py} runs tests T2--T8 of the
-separate \emph{XS880 to SIB Test Plan} and writes a \texttt{.txt} and
-\texttt{.json} report to the log folder. It only \emph{reads} unless a flag
-allows a write:
+\label{sec:sibtest}
+\texttt{python\textbackslash sib\_test.py} (or \texttt{run\_sib\_test.bat})
+runs tests T1--T10 of the separate \emph{XS880 to SIB Test Plan} and writes
+a \texttt{.txt} and \texttt{.json} report to the log folder, ending with a
+results record in the layout of the plan's Appendix~A. Every transaction
+also goes to the CSV transaction log. It only \emph{reads} unless a flag
+allows a write.
+
+\paragraph{Safety gate (0.0.5).} On a real port nothing is transmitted
+until the plan's Section~3 answers needed for the requested steps are in
+\texttt{data\textbackslash sib\_test\_answers.json} (the file ships blank):
+A1--A3 (adapter) before any transmission, B1--B3 and C1 before talking to
+a SIB; \texttt{--allow-setup} needs C1 = true, \texttt{--allow-poll} and
+\texttt{--error-checks} need C2 = true, \texttt{--read} addresses must be in
+the C3 list and \texttt{--write} must be exactly the C4 register. Writes to
+a register that the legacy tables name as a cryo, noise-cal, LO,
+attenuator, switch, bias, laser or power control on that device are
+refused unless \texttt{--allow-protected} is given. \texttt{--check} shows
+the result without opening the port; refusals exit with code 3.
+Simulator runs are never gated.
 
 \begin{center}
-\begin{tabular}{@{}l l@{}}
+\begin{tabular}{@{}l l l@{}}
 \toprule
-Flag & Writes to the bus? \\
+Test & Flag & Writes to the bus? \\
 \midrule
-(none) & no: reads the SIB's set-up registers $2n$, $2n{+}1$ \\
-\texttt{--allow-setup} & yes: block start/length, as M.EXE did \\
-\texttt{--write REL=VAL} & yes: one register, read back, old value restored \\
-\texttt{--allow-poll} & yes: set-up registers of each responding ID \\
+T1 & \texttt{--loopback} & no SIB; TX looped to RX \\
+T2 & (none) & no: reads set-up registers $2n$, $2n{+}1$ \\
+T3 & \texttt{--allow-setup} & yes: block start/length, as M.EXE did \\
+T4 & \texttt{--read 0-7} & no \\
+T5 & \texttt{--allow-poll} & yes: set-up registers of each responding ID \\
+T6 & \texttt{--write REL=VAL} & yes: one register, read back, restored \\
+T7 & \texttt{--timing N --compare-backends} & no \\
+T8 & \texttt{--sweep} & no: FTDI latency 1/2/16\,ms $\times$ timeout 10/20/50\,ms \\
+T9 & \texttt{--error-checks} & yes: set-up registers of absent ID 7Eh \\
+T10 & \texttt{--soak MIN} & no: read loop over \texttt{--read} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{lstlisting}
+run_sib_test.bat --check --id 57
 .env\python.exe python\sib_test.py --sim --sim-echo --id 57 --allow-setup --read 0-7
+.env\python.exe python\sib_test.py --port COM1 --id 57 --loopback --echo off
 .env\python.exe python\sib_test.py --port COM1 --id 57
 .env\python.exe python\sib_test.py --port COM1 --id 57 --allow-setup --read 0-7 --timing 200 --compare-backends
 \end{lstlisting}
 Rehearse with \texttt{--sim} (and \texttt{--sim-echo} for a 2-wire link)
 before using real hardware.
+
+% =============================================================================
+\section{Two computers}
+\label{sec:sync}
+The project is kept at \path{%USERPROFILE%\Claude\Projects\pyM-code} on
+both the laptop and the desktop, at the same release, and exchanged
+through one Google Drive folder, \path{G:\My Drive\Claude\Projects\pyM-code}
+(Google Drive for desktop). \texttt{sync\_project.bat push} copies the
+project there and writes \texttt{SYNC\_MANIFEST.txt} (version, computer,
+time, size and SHA-256 of each file); \texttt{sync\_project.bat pull} copies
+it back and checks the manifest; \texttt{check} only compares. Newer files
+win in both directions, nothing is deleted, and environments, caches and
+LaTeX by-products are never copied. Push after each release; pull before
+working on the other computer. (0.0.6: the check hashes with .NET only,
+so it also works when started from PowerShell~7, and any unreadable file
+counts as a failure.)
 
 % =============================================================================
 \section{MCB protocol}
@@ -436,7 +542,12 @@ read-back to detect corruption.
 \begin{lstlisting}
 pyM-code/
   setup_env.bat run_pymcode.bat list_ports.bat run_tests.bat
+  run_sib_test.bat sync_project.bat
   environment.yml  pyproject.toml  README.md  CHANGELOG.md
+  PLAN.md (full plan)  PROGRESS.md (resume notes)
+  envs/                        environment_py38/312/314/315.yml
+  data/                        MCB_ID.TXT, schematics, sib_test_answers.json
+  docs/                        PDFs, INSTALL.md, latex/ sources
   python/                      all Python scripts
   pymcode.py                   the program (run this)
   mcb_device_ids.py            MCB_ID.TXT / McbId[] table

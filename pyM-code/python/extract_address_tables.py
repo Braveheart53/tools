@@ -7,11 +7,11 @@ Extract the legacy M.EXE MCB address tables into a Python module
 ===============================================================================
  Title          : Legacy address-table extractor
  Filename       : extract_address_tables.py
- Version        : 0.0.4 (Semantic Versioning 2.0.0)
+ Version        : 0.0.5 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
- Modified       : 2026-11-26
+ Modified       : 2026-12-20
  Language       : Python 3.12
  Requires       : Standard library only
  Licence        : Not declared by the owner; no grant inferred.
@@ -51,6 +51,8 @@ Downloads folder.  The output file is overwritten each run.
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.5  2026-12-20  Generated module imports annotations from __future__
+                   so it loads on Python 3.8.
 0.0.4  2026-11-26  Flat layout: lives in and writes to the project root.
 0.0.1  2026-11-26  First version.
 ===============================================================================
@@ -300,7 +302,7 @@ def render(tables: dict[str, list[Entry]], src_root: Path) -> str:
         "=" * 79,
         " Title          : Legacy MCB address tables",
         " Filename       : mcb_legacy_addresses.py",
-        " Generator      : extract_address_tables.py 0.0.4",
+        " Generator      : extract_address_tables.py 0.0.5",
         f" Source         : {_display_path(src_root)}",
         " Author         : William W. Wallace (application owner)",
         " Company        : NRAO/GBO",
@@ -314,6 +316,8 @@ def render(tables: dict[str, list[Entry]], src_root: Path) -> str:
         "",
         "Regenerate with ``python python/extract_address_tables.py``.",
         '"""',
+        "",
+        "from __future__ import annotations   # Python 3.8: dict[...] hint",
         "",
         "# %% TABLES",
         "# fmt: off",

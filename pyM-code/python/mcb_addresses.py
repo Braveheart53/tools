@@ -6,11 +6,11 @@ Relative MCB address look-ups for each device class
 ===============================================================================
  Title          : MCB address tables
  Filename       : mcb_addresses.py
- Version        : 0.0.1 (Semantic Versioning 2.0.0)
+ Version        : 0.0.5 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
- Modified       : 2026-11-26
+ Modified       : 2026-12-20
  Language       : Python 3.12
  Requires       : Standard library only
  Attribution    : AI-assisted (Claude).
@@ -47,6 +47,7 @@ addresses (8..11), not MCB addresses; :data:`GPIB_COMPONENTS` lists them.
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.5  2026-12-20  lru_cache instead of functools.cache (Python 3.8).
 0.0.1  2026-11-26  First version.
 ===============================================================================
 """
@@ -55,7 +56,7 @@ from __future__ import annotations
 
 # %% IMPORTS
 from dataclasses import dataclass
-from functools import cache
+from functools import lru_cache
 
 from mcb_legacy_addresses import LEGACY_ADDRESSES
 
@@ -106,7 +107,7 @@ def entries(legacy_table: str) -> tuple[AddressEntry, ...]:
     return tuple(AddressEntry(*row) for row in LEGACY_ADDRESSES[legacy_table])
 
 
-@cache
+@lru_cache(maxsize=None)          # functools.cache needs Python 3.9
 def address_map(table: str) -> dict[str, int]:
     """Return ``{component: relative_address}`` for a public table name.
 

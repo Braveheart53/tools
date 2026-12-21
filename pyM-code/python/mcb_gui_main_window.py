@@ -6,11 +6,11 @@ pyM-code main window (menus, status bar, transaction log)
 ===============================================================================
  Title          : Main window
  Filename       : mcb_gui_main_window.py
- Version        : 0.0.4 (Semantic Versioning 2.0.0)
+ Version        : 0.0.5 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
- Modified       : 2026-11-26
+ Modified       : 2026-12-20
  Language       : Python 3.12
  Requires       : qtpy with PySide6
  Attribution    : AI-assisted (Claude). Replaces M.CPP / TSKLST.* menus.
@@ -23,7 +23,8 @@ The legacy root menu was ``Options | Panels | Adios | ManUal | RxCal |
 Exit``, with the Panels sub-menu built from ``panelTitles[]`` in TSKLST.H.
 The same structure is kept:
 
-* **Options** - Serial port..., Simulator, Transaction logging.
+* **Options** - Serial port..., Simulator, Transaction logging,
+  Start-up mode (0.0.5).
 * **Panels** - the eleven legacy device panels (listed, enabled as they
   are ported in later versions).
 * **Tools** - Manual (0.0.1), ADIOS and RxCal (later).
@@ -34,6 +35,10 @@ All bus I/O runs on a :class:`~mcb_gui_bus_worker.BusWorker` thread.
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.5  2026-12-20  Start-up choice: exactly like M.EXE (InitSystem in
+                   M.CPP: saved port, ID file, no bus traffic) or manual
+                   (open nothing, port dialog); asked at start unless
+                   remembered; Options > Start-up mode.
 0.0.4  2026-11-26  Status bar shows when a 2-wire echo is being stripped;
                    port lists use the line-type overrides.
 0.0.2  2026-11-26  Passes LinkSettings to the worker.
@@ -52,8 +57,8 @@ from datetime import datetime
 
 from qtpy.QtCore import QThread, QTimer, Qt, Signal
 from qtpy.QtGui import QAction, QActionGroup, QFont
-from qtpy.QtWidgets import (QDockWidget, QLabel, QMainWindow, QMessageBox,
-                            QPlainTextEdit)
+from qtpy.QtWidgets import (QCheckBox, QDockWidget, QLabel, QMainWindow,
+                            QMessageBox, QPlainTextEdit)
 
 from pymcode import __version__
 from mcb_config import AppConfig
@@ -80,6 +85,19 @@ PANEL_TITLES: tuple[str, ...] = (
     "Converter Rack",
     "Analog Filter Rack",
 )
+#: Start-up modes (0.0.5): configuration value -> menu text.
+STARTUP_MODES: dict[str, str] = {
+    "ask": "Ask at start",
+    "legacy": "Exactly like M.EXE",
+    "manual": "Manual (open nothing)",
+    "auto": "Auto-detect adapter (0.0.1-0.0.4 behaviour)",
+}
+
+#: M.EXE's message when the saved COM port cannot be opened (InitSystem).
+LEGACY_COM_ERROR = ("Cannot initialize default COM...\n"
+                    "Select new COM from Options menu.\n"
+                    "ALSO: Do not select same port as Serial Mouse !")
+
 #: Lines kept in the on-screen transaction log (memory bound).
 LOG_VIEW_LINES = 1000
 
@@ -94,6 +112,9 @@ class MainWindow(QMainWindow):
         Loaded configuration (saved again on close).
     simulate : bool
         Start on the simulator instead of a serial port.
+    startup : str | None
+        Start-up mode for this run (a key of :data:`STARTUP_MODES`);
+        ``None`` uses the saved ``cfg.startup_mode``.
     """
 
     # Requests to the worker (queued across threads).
@@ -101,10 +122,15 @@ class MainWindow(QMainWindow):
     _req_close = Signal()
     _req_shutdown = Signal()
 
-    def __init__(self, cfg: AppConfig, simulate: bool = False):
+    def __init__(self, cfg: AppConfig, simulate: bool = False,
+                 startup: str | None = None):
         super().__init__()
         self.cfg = cfg
         self.simulate = simulate
+        self.startup = startup or cfg.startup_mode
+        #: True while the legacy start-up opens the saved port, so a failure
+        #: shows M.EXE's own message (0.0.5).
+        self._legacy_open = False
         self._link_note = ""             # adapter / line type (0.0.4)
         self.setWindowTitle(f"pyM-code {__version__} - GBT MCB diagnostics")
         devices, self.id_issues = load_id_file(cfg.id_file or None)
@@ -143,7 +169,7 @@ class MainWindow(QMainWindow):
         self._build_menus()
         self.theme = apply_theme(self, cfg.theme)
         self.resize(1100, 760)
-        QTimer.singleShot(0, self._auto_connect)
+        QTimer.singleShot(0, self._start)
 
     # %%% signal wiring
     def _wire(self) -> None:
@@ -182,6 +208,16 @@ class MainWindow(QMainWindow):
         self.log_act.setChecked(self.cfg.log_enabled)
         self.log_act.toggled.connect(self._toggle_log)
         opt.addAction(self.log_act)
+        # Start-up mode (0.0.5): applies from the next start.
+        sm = opt.addMenu("Start-up &mode")
+        sgrp = QActionGroup(self)
+        for mode, text in STARTUP_MODES.items():
+            a = QAction(text, self, checkable=True)
+            a.setChecked(self.cfg.startup_mode == mode)
+            a.triggered.connect(
+                lambda _=False, md=mode: setattr(self.cfg, "startup_mode", md))
+            sgrp.addAction(a)
+            sm.addAction(a)
         opt.addSeparator()
         opt.addAction("E&xit", self.close)
 
@@ -225,14 +261,72 @@ class MainWindow(QMainWindow):
         self._req_open.emit(device, self.simulate, self.cfg.link_settings(),
                             self._logger())
 
-    def _auto_connect(self) -> None:
-        """At start-up: simulator, configured port, or the unique adapter."""
+    # %%% start-up (0.0.5)
+    def _start(self) -> None:
+        """Run the chosen start-up sequence once the window is shown.
+
+        ``legacy`` reproduces ``InitSystem()`` in M.CPP: configuration
+        (already loaded), serial port from the configuration, MCB_ID.TXT
+        with its error dialog.  M.EXE sent nothing on the bus at start; a
+        device was initialised only by INIT on the Manual panel, by picking
+        a device after a poll, or by opening a device panel.  ``manual``
+        opens nothing and shows the port dialog.  ``auto`` is the 0.0.1 to
+        0.0.4 behaviour (best adapter found).  ``ask`` asks which.
+        """
         if self.id_issues:
             QMessageBox.warning(self, "ID File Error", "\n".join(
                 f"line {i.line}: {i.kind}" for i in self.id_issues))
         if self.simulate:
             self._open("")
             return
+        mode = self.startup
+        if mode == "ask":
+            mode = self._ask_startup()
+        if mode == "legacy":
+            self._legacy_start()
+        elif mode == "manual":
+            self.link_lbl.setText("Manual start: nothing opened - choose "
+                                  "Options > Serial port...")
+            self._port_dialog()
+        else:
+            self._auto_connect()
+
+    def _ask_startup(self) -> str:
+        """Ask how to start; optionally remember the answer."""
+        box = QMessageBox(self)
+        box.setWindowTitle("pyM-code start-up")
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setText("How should pyM-code start?")
+        box.setInformativeText(
+            "Like M.EXE: open the saved serial port and load the device "
+            "list, exactly as the DOS program did. Nothing is sent on the "
+            "bus until you press INIT or Poll.\n\n"
+            "Manual: open nothing; choose the adapter yourself and do each "
+            "step by hand.")
+        legacy = box.addButton("Like M.EXE", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Manual", QMessageBox.ButtonRole.RejectRole)
+        remember = QCheckBox("Remember my choice (Options > Start-up mode)")
+        box.setCheckBox(remember)
+        box.setDefaultButton(legacy)
+        box.exec()
+        mode = "legacy" if box.clickedButton() is legacy else "manual"
+        if remember.isChecked():
+            self.cfg.startup_mode = mode
+        return mode
+
+    def _legacy_start(self) -> None:
+        """M.EXE start-up: open the configured port only (``InitMcbComm``)."""
+        if not self.cfg.port:
+            QMessageBox.warning(self, "COM error", LEGACY_COM_ERROR)
+            self.link_lbl.setText("Not connected - choose Options > Serial "
+                                  "port...")
+            return
+        self._legacy_open = True
+        self._link_note = "started like M.EXE"
+        self._open(self.cfg.port)
+
+    def _auto_connect(self) -> None:
+        """Auto start-up: configured port, or the unique / best adapter."""
         port = auto_select(list_serial_ports(self.cfg.extra_adapter_ids(),
                                        self.cfg.port_media),
                            self.cfg.port, self.cfg.port_serial)
@@ -282,12 +376,18 @@ class MainWindow(QMainWindow):
         return f"{port.adapter or port.description}, {medium}"
 
     def _on_opened(self, text: str) -> None:
+        self._legacy_open = False
         note = "" if self.simulate or not self._link_note \
             else f"  |  {self._link_note}"
         self._set_connected(True, f"Connected: {text}{note}")
 
     def _on_open_failed(self, err: str) -> None:
         self._set_connected(False, "Not connected")
+        if self._legacy_open:               # M.EXE's own wording
+            self._legacy_open = False
+            QMessageBox.warning(self, "COM error",
+                                f"{LEGACY_COM_ERROR}\n\n({err})")
+            return
         QMessageBox.critical(self, "Cannot open port",
                              f"{err}\n\nDo not select the port used by a "
                              "serial mouse or modem.")

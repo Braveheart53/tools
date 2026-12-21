@@ -7,11 +7,11 @@ pyM-code: Python 3.12 re-implementation of the GBT M.EXE M&C diagnostic tool
 ===============================================================================
  Title          : pyM-code main program
  Filename       : pymcode.py
- Version        : 0.0.4 (Semantic Versioning 2.0.0)
+ Version        : 0.0.6 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
- Modified       : 2026-11-26
+ Modified       : 2026-12-20
  Language       : Python 3.12
  Requires       : pyserial; qtpy + PySide6 for the GUI (see environment.yml)
  Licence        : Not declared by the owner; no grant inferred.
@@ -65,6 +65,8 @@ USAGE
     python python/pymcode.py --list-ports    # ports, line type, D2XX
     python python/pymcode.py --backend d2xx  # force FTDI D2XX back end
     python python/pymcode.py --echo strip    # 2-wire RS-485 echo
+    python python/pymcode.py --startup legacy  # start exactly like M.EXE
+    python python/pymcode.py --startup manual  # open nothing, step by hand
     python python/pymcode.py --version
 
 ``run_pymcode.bat`` does the same with the project environment.  In
@@ -73,6 +75,12 @@ existing QApplication (Spyder's Qt console) is reused.
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.6  2026-12-20  Patch: sync_project.bat check/manifest work when
+                   started from PowerShell 7 (no false 'all match').
+0.0.5  2026-12-20  Start-up choice (--startup legacy|manual|ask): start
+                   exactly like M.EXE or step through by hand; live SIB
+                   test tooling (safety gate, T1/T8/T9/T10); Python 3.8,
+                   3.12, 3.14 and 3.15 environments.
 0.0.4  2026-11-26  Simpler layout: this pymcode.py (was src/pymcode/
                    __init__.py + __main__.py) and every module and tool
                    in the python/ folder; batch files in the project
@@ -90,7 +98,7 @@ from __future__ import annotations
 
 # %% VERSION
 #: Program version (Semantic Versioning 2.0.0); bumped on every update.
-__version__ = "0.0.4"
+__version__ = "0.0.6"
 
 # %% IMPORTS
 import argparse
@@ -114,6 +122,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help="serial back end (default: saved, else auto)")
     ap.add_argument("--echo", choices=("auto", "strip", "off"),
                     help="echo handling for 2-wire RS-485 links")
+    ap.add_argument("--startup", choices=("ask", "legacy", "manual", "auto"),
+                    help="start-up: ask, legacy (exactly like M.EXE), "
+                    "manual (open nothing) or auto (best adapter, as in "
+                    "0.0.1-0.0.4); default: saved choice (ask)")
     ap.add_argument("--version", action="version",
                     version=f"pyM-code {__version__}")
     return ap.parse_args(argv)
@@ -163,6 +175,8 @@ def main(argv: list[str] | None = None) -> int:
         cfg.backend = args.backend
     if args.echo:
         cfg.echo = args.echo
+    # A --startup given on the command line applies to this run only.
+    startup = args.startup or cfg.startup_mode
 
     # Import Qt only for the GUI so --list-ports works without a display.
     os.environ.setdefault("QT_API", "pyside6")
@@ -175,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     if owns_app:
         app = QApplication(sys.argv[:1])
         app.setStyle("Fusion")          # consistent look for both themes
-    win = MainWindow(cfg, simulate=args.sim)
+    win = MainWindow(cfg, simulate=args.sim, startup=startup)
     win.show()
     if owns_app:
         return app.exec()

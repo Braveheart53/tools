@@ -5,7 +5,7 @@ Legacy M.EXE relative MCB address tables (GENERATED - do not edit)
 ===============================================================================
  Title          : Legacy MCB address tables
  Filename       : mcb_legacy_addresses.py
- Generator      : extract_address_tables.py 0.0.4
+ Generator      : extract_address_tables.py 0.0.5
  Source         : ~/Downloads/M-Code/Msource/MgwattsCopy
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
@@ -19,6 +19,8 @@ sources, in source order.  Each row is::
 
 Regenerate with ``python python/extract_address_tables.py``.
 """
+
+from __future__ import annotations   # Python 3.8: dict[...] hint
 
 # %% TABLES
 # fmt: off

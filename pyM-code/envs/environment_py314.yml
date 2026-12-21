@@ -1,0 +1,26 @@
+# =============================================================================
+#  Title     : pyM-code environment, Python 3.14 (mamba / conda-forge)
+#  Filename  : envs/environment_py314.yml
+#  Version   : 0.0.5
+#  Author    : William W. Wallace, NRAO/GBO
+#  Attribution: AI-assisted (Claude).
+#
+#  Python 3.14.
+#  Checked with a conda-forge dry-run solve on 2026-12-20: python 3.14.11, pyside6 6.12.1, qtpy 2.4.3, pytest 9.2.0
+#
+#  Project-local environment (nothing system-wide), from the project folder:
+#      setup_env.bat 3.14
+#  or by hand:
+#      mamba env create -p .\.env -f envs\environment_py314.yml
+#  See docs\INSTALL.md for installing Miniforge (mamba) first.
+# =============================================================================
+name: pymcode-py314
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - pyserial>=3.5        # serial I/O, USB-serial enumeration (VID/PID)
+  - qtpy>=2.4            # Qt abstraction layer
+  - pyside6>=6.10           # Qt binding targeted by qtpy
+  - pytest>=8            # test runner
+  - pip

@@ -1,8 +1,8 @@
 % =============================================================================
 %  Title     : XS880 direct-to-SIB test plan for pyM-code
 %  Filename  : xs880_sib_test_plan.tex
-%  Version   : 0.0.4 (uses pyM-code 0.0.4 tooling; live results in the next
-%              version)
+%  Version   : 0.0.5 (uses pyM-code 0.0.5 tooling: safety gate, answers
+%              file, T1/T8/T9/T10 scripted; live results in the next version)
 %  Author    : William W. Wallace, NRAO/GBO
 %  Engine    : LuaLaTeX   ->   latexmk -lualatex xs880_sib_test_plan.tex
 %  Attribution: AI-assisted (Claude).
@@ -25,7 +25,7 @@
 \usepackage[open,openlevel=2,numbered]{bookmark}
 
 \hypersetup{
-  pdftitle={XS880 to SIB Test Plan (pyM-code 0.0.4)},
+  pdftitle={XS880 to SIB Test Plan (pyM-code 0.0.5)},
   pdfauthor={William W. Wallace, NRAO/GBO},
   pdfsubject={Live MCB test of pyM-code with the XS880 connected directly to an SIB},
   pdfkeywords={GBT, MCB, SIB, XS880, FTDI, RS-422, test plan},
@@ -42,9 +42,9 @@
 
 \title{\textbf{XS880 $\rightarrow$ SIB Test Plan}\\[0.3em]
        \large First live Monitor and Control Bus test of pyM-code\\
-       (pyM-code 0.0.4 tooling)}
+       (pyM-code 0.0.5 tooling)}
 \author{William W. Wallace\\NRAO / Green Bank Observatory}
-\date{26 November 2026 \quad Draft for review}
+\date{20 December 2026 \quad Approved plan; Section~\ref{sec:feedback} answers pending}
 
 % %% DOCUMENT ----------------------------------------------------------------
 \begin{document}
@@ -138,7 +138,14 @@ $2n+1$ (block start); block at $n\times100\mathrm{h}$, length 100h.
 \label{sec:feedback}
 
 Please fill in this section (or answer in the project thread). Items marked
-\blocker{} block the first transmission.
+\blocker{} block the first transmission. The answers are recorded in
+\texttt{data\textbackslash sib\_test\_answers.json} (keys \texttt{A1\_line\_standard}
+\ldots\ \texttt{C6\_operator}); \texttt{sib\_test} reads them and refuses
+any step they do not allow. A1 takes \texttt{rs422}, \texttt{rs485} or
+\texttt{rs232-converter} (XS880 with the converter); A2 \texttt{4-wire} or
+\texttt{2-wire}; C1/C2 \texttt{true}/\texttt{false}; C3 a hex list such as
+\texttt{0-7,0C}; C4 one \texttt{REL=VALUE}. \texttt{run\_sib\_test.bat --check
+--id }$n$ shows what is still missing without opening the port.
 
 \subsection{XS880 adapter}
 \begin{longtable}{@{}p{0.05\textwidth} p{0.50\textwidth} p{0.38\textwidth}@{}}
@@ -202,12 +209,13 @@ C6 & Will I run the tests remotely on the bench PC, or will you run them
 \section{Safety rules}
 \label{sec:safety}
 \begin{enumerate}[nosep]
-  \item No byte is transmitted until A1--A3, B1--B3 and C1 are answered.
+  \item No byte is transmitted until A1--A3, B1--B3 and C1 are answered
   \item Reads before writes. Writes only to set-up registers (C1, C2) and to
         the single register named in C4.
   \item Never write to receiver cryo, noise-cal, LO, attenuator or switch
         registers during these tests (addresses from the legacy tables, e.g.\
-        \texttt{CRYO\_CONTROL}), even if they appear in a poll.
+        \texttt{CRYO\_CONTROL}), even if they appear in a poll. \texttt{sib\_test}
+        refuses such a \texttt{--write} unless \texttt{--allow-protected}.
   \item Command looping (Manual panel \emph{Loop}) is used only with READ
         rows.
   \item Stop at the first unexpected reply and report it; do not retry
@@ -230,7 +238,7 @@ writes its own report. Rehearse each \texttt{sib\_test} command with
 
 \subsection{T0 -- Software and adapter check (no transmission)}
 \begin{enumerate}[nosep]
-  \item Run \texttt{run\_tests.bat}: expect \emph{38 passed, 1 skipped}.
+  \item Run \texttt{run\_tests.bat}: expect \emph{58 passed, 1 skipped}.
   \item Run \texttt{list\_ports.bat}: XS880 listed as
         ``FTDI FT232R/BM (incl.\ XS880)'', D2XX device \emph{free}; note
         the \emph{Link} column (rs232 / rs422 / rs485 / ?) and the FTDI
@@ -243,11 +251,12 @@ writes its own report. Rehearse each \texttt{sib\_test} command with
 \subsection{T1 -- Optional loopback of the XS880 (no SIB)}
 With the SIB disconnected, loop the XS880's TX+ to RX+ and TX$-$ to RX$-$
 (or TX to RX for RS-232) and run
-\texttt{sib\_test --port COM1 --id 01 --echo off --repeat 1}.
+\texttt{sib\_test --port COM1 --id 01 --loopback --echo off}.
 \textbf{Expected:} FAIL with \emph{expected ACK, got 0x16 (our own SYN):
 the link echoes \ldots}. This proves the adapter, cable and driver carry
-data. \textbf{Pass:} that error. (With the default \texttt{--echo auto} the
-echo is recognised and the run ends with a timeout instead.)
+data. \textbf{Pass:} that error; the results record shows T1 PASS. (With the
+default \texttt{--echo auto} the echo is recognised and stripped, the read
+times out, and \emph{echo detected: True} is the pass.)
 
 \subsection{T2 -- Read-only probe of the SIB (echo and wiring check)}
 Connect the SIB. Run \texttt{sib\_test --port COM1 --id }$n$ (no other
@@ -298,13 +307,15 @@ $\le 12$\,ms per read and clearly faster than the other two; no errors.
 
 \subsection{T8 -- Latency and timeout sweep (D2XX)}
 FTDI latency timer 1, 2, 16\,ms (\emph{Options > Serial port}) $\times$
-reply timeout 10, 20, 50\,ms; for each pair run
-\texttt{sib\_test \ldots\ --timing 200}. \textbf{Record:} mean time,
+reply timeout 10, 20, 50\,ms: \texttt{sib\_test \ldots\ --timing 200 --sweep}
+runs the whole grid with the D2XX back end and names the fastest
+error-free pair (\texttt{--sweep-latency}, \texttt{--sweep-timeout} change
+the grid). \textbf{Record:} mean time,
 failures. Chooses the defaults for the next version.
 
 \subsection{T9 -- Error handling}
 \begin{enumerate}[nosep]
-  \item Init a non-existent ID (e.g.\ 7Eh): INIT FAILED, no hang.
+  \item Init a non-existent ID (e.g.\ 7Eh): INIT FAILED, no hang
   \item During a READ loop, unplug the SIB cable: loop stops with a
         timeout; re-plug, Init, resume without restarting the program.
   \item Unplug the XS880 USB during a loop: error shown, program stays up;
@@ -313,7 +324,7 @@ failures. Chooses the defaults for the next version.
 \textbf{Pass:} no crash, clear messages, recovery without restart.
 
 \subsection{T10 -- Soak}
-READ loop over the safe addresses for 30\,min. \textbf{Pass:} failure
+READ loop over the safe addresses for 30\,min \textbf{Pass:} failure
 rate $<0.1\%$, memory of the program stable (Task Manager), log rotation
 works if the file passes 5\,MB.
 
@@ -331,7 +342,7 @@ works if the file passes 5\,MB.
 % =============================================================================
 \section{Tooling and next version}
 \label{sec:build}
-Already in 0.0.4:
+In 0.0.4 and 0.0.5:
 \begin{itemize}[nosep]
   \item \texttt{python\textbackslash sib\_test.py}: scripted, read-only-by-default runner
         for T2--T8 with a timestamped \texttt{.txt}/\texttt{.json} report
@@ -340,6 +351,11 @@ Already in 0.0.4:
         with a per-adapter override.
   \item Echo handling: 2-wire echoes detected and stripped (\texttt{auto}),
         or reported clearly (\texttt{--echo off}).
+  \item 0.0.5: answers file and safety gate, T1 \texttt{--loopback}, T8
+        \texttt{--sweep}, T9 \texttt{--error-checks}, T10 \texttt{--soak},
+        transaction logging and a results record in every report;
+        \texttt{run\_sib\_test.bat}; GUI start-up \emph{exactly like M.EXE}
+        or \emph{manual}.
 \end{itemize}
 For the next version, from the live results:
 \begin{itemize}[nosep]

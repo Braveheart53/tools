@@ -6,11 +6,11 @@ Program configuration (replaces the binary M.CFG)
 ===============================================================================
  Title          : Configuration
  Filename       : mcb_config.py
- Version        : 0.0.4 (Semantic Versioning 2.0.0)
+ Version        : 0.0.5 (Semantic Versioning 2.0.0)
  Author         : William W. Wallace (application owner)
  Company        : NRAO/GBO
  Created        : 2026-11-26
- Modified       : 2026-11-26
+ Modified       : 2026-12-20
  Language       : Python 3.12
  Requires       : Standard library only
  Attribution    : AI-assisted (Claude).
@@ -34,6 +34,7 @@ defaults..." in the same situation).
 
 REVISION HISTORY (newest first)
 -------------------------------
+0.0.5  2026-12-20  startup_mode (ask / legacy / manual).
 0.0.4  2026-11-26  echo (auto/strip/off) and port_media (line type per
                    FTDI serial or COM name) for RS-422/485 adapters.
 0.0.2  2026-11-26  backend, ftdi_latency_ms, link_settings().
@@ -107,6 +108,11 @@ class AppConfig:
         Number of rotated files kept.
     id_file : str
         Alternative MCB_ID.TXT; ``""`` = packaged copy.
+    startup_mode : str
+        ``"ask"`` (default) - ask at every start which way to start;
+        ``"legacy"`` - exactly like M.EXE (open the saved port, load the
+        ID file, no bus traffic until the user acts); ``"manual"`` - open
+        nothing and show the port dialog.  (0.0.5)
     """
 
     port: str = ""
@@ -124,6 +130,7 @@ class AppConfig:
     log_max_bytes: int = 5_000_000
     log_backups: int = 5
     id_file: str = ""
+    startup_mode: str = "ask"
 
     # %%% helpers
     def link_settings(self):

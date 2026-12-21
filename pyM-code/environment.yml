@@ -1,15 +1,17 @@
 # =============================================================================
 #  Title     : pyM-code development environment (mamba / conda-forge)
 #  Filename  : environment.yml
-#  Version   : 0.0.1
+#  Version   : 0.0.5
 #  Author    : William W. Wallace, NRAO/GBO
+#
+#  Default (Python 3.12) environment; identical to envs/environment_py312.yml.
+#  Other versions (3.8, 3.14, 3.15): envs/ and setup_env.bat <version>.
 #
 #  Project-local environment, created INSIDE the project folder so nothing
 #  is installed system-wide or into the base environment:
 #
 #      mamba env create -p .\.env -f environment.yml
 #      mamba activate .\.env
-#      pip install -e . --no-deps
 #
 #  Update after editing this file:
 #      mamba env update -p .\.env -f environment.yml --prune

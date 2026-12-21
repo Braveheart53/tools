@@ -1,0 +1,39 @@
+{
+  "_title": "pyM-code live SIB test - answers to Section 3 of docs/xs880_sib_test_plan.pdf",
+  "_version": "0.0.5",
+  "_help": [
+    "Fill in every field marked BLOCKER before the first live run. sib_test.py refuses",
+    "to transmit on a real port until the blockers for the requested steps are answered.",
+    "A1: rs422 | rs485 | rs232-converter (plain rs232 cannot drive the SIB directly).",
+    "A2: 4-wire | 2-wire (needed for rs422/rs485).",
+    "B1: SIB ID byte in hex, e.g. 57. Must match --id.",
+    "C1, C2: true or false. null = not answered yet.",
+    "C3: relative addresses safe to READ, hex list, e.g. 0-7,0C. Empty = no --read allowed.",
+    "C4: the one register safe to WRITE as REL=VALUE in hex, e.g. 40=00A5. Empty = no --write.",
+    "Answered by / date: record who answered and when."
+  ],
+  "answered_by": "",
+  "answered_on": "",
+
+  "A1_line_standard": "",
+  "A2_wiring": "",
+  "A3_adapter_pinout": "",
+  "A4_termination": "",
+  "A5_echo_or_auto_tx": "",
+  "A6_isolation": "",
+
+  "B1_sib_id": "",
+  "B2_live_hardware": "",
+  "B3_sib_pinout": "",
+  "B4_cable": "",
+  "B5_segment_termination_other_devices": "",
+  "B6_id_switches": "",
+  "B7_other_bus_master": "",
+
+  "C1_allow_setup": null,
+  "C2_allow_poll": null,
+  "C3_safe_reads": "",
+  "C4_safe_write": "",
+  "C5_expected_readings": "",
+  "C6_operator": ""
+}

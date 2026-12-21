@@ -1,0 +1,26 @@
+# =============================================================================
+#  Title     : pyM-code environment, Python 3.8 (mamba / conda-forge)
+#  Filename  : envs/environment_py38.yml
+#  Version   : 0.0.5
+#  Author    : William W. Wallace, NRAO/GBO
+#  Attribution: AI-assisted (Claude).
+#
+#  Legacy support: Python 3.8 is end-of-life (Oct 2024); last PySide6 for it is 6.6-6.7.
+#  Checked with a conda-forge dry-run solve on 2026-12-20: python 3.8.20, pyside6 6.6.2, qtpy 2.4.2, pytest 8.3.4
+#
+#  Project-local environment (nothing system-wide), from the project folder:
+#      setup_env.bat 3.8
+#  or by hand:
+#      mamba env create -p .\.env -f envs\environment_py38.yml
+#  See docs\INSTALL.md for installing Miniforge (mamba) first.
+# =============================================================================
+name: pymcode-py38
+channels:
+  - conda-forge
+dependencies:
+  - python=3.8
+  - pyserial>=3.5        # serial I/O, USB-serial enumeration (VID/PID)
+  - qtpy>=2.4            # Qt abstraction layer
+  - pyside6>=6.5,<6.8         # Qt binding targeted by qtpy
+  - pytest>=8            # test runner
+  - pip

@@ -11,3 +11,5 @@ docs/latex/*.toc
 docs/latex/*.fls
 docs/latex/*.fdb_latexmk
 docs/latex/*.pdf
+.envs/
+SYNC_MANIFEST.txt

@@ -1,6 +1,6 @@
-# pyM-code 0.0.4
+# pyM-code 0.0.6
 
-Python 3.12 re-implementation of **M.EXE**, the NRAO/GBO DOS diagnostic
+Python re-implementation (3.12 reference; also 3.8, 3.14, 3.15) of **M.EXE**, the NRAO/GBO DOS diagnostic
 program for Green Bank Telescope RF hardware on the Monitor and Control
 Bus (MCB).
 
@@ -8,6 +8,8 @@ Author: William W. Wallace, NRAO/GBO. AI-assisted (Claude).
 Original M.EXE: J. Downs, K. Finn, W. Grammer (NRAO, 1992-2000).
 
 Full documentation: `docs/pymcode_manual.pdf` (source `docs/latex/pymcode_manual.tex`).
+Install guide with Miniforge (mamba) links: `docs/INSTALL.md`.
+Full plan: `PLAN.md`. Resume notes: `PROGRESS.md`. Changes: `CHANGELOG.md`.
 
 ## Environment (mamba, project-local)
 
@@ -16,13 +18,17 @@ installed system-wide.
 
 **Easiest:** double-click `setup_env.bat`. It finds the installed mamba
 (Miniforge), creates `.env` from `environment.yml` (or updates it if it
-exists) and installs pyM-code into it. Then use:
+exists). `setup_env.bat 3.8` / `3.14` / `3.15` uses another Python
+version (`envs\environment_py*.yml`). Release archives contain no
+environment. Then use:
 
 | Batch file | Does |
 |------------|------|
 | `run_pymcode.bat` | start the GUI (`run_pymcode.bat --sim` for the simulator) |
 | `list_ports.bat` | list serial adapters, save `ports_report.txt` (sends nothing) |
 | `run_tests.bat` | run the tests |
+| `run_sib_test.bat` | live SIB test runner (safety-gated, see below) |
+| `sync_project.bat push/pull` | keep both computers in step via `G:\My Drive\Claude\Projects\pyM-code` |
 
 Manual equivalent (Command Prompt):
 
@@ -39,6 +45,7 @@ python python\pymcode.py               # GUI, auto-detects the USB-serial adapte
 python python\pymcode.py --sim         # GUI on the built-in MCB simulator
 python python\pymcode.py --list-ports  # ports with VID:PID, adapter rank, D2XX devices
 python python\pymcode.py --backend d2xx  # force the FTDI D2XX back end
+python python\pymcode.py --startup legacy  # start exactly like M.EXE (or manual / ask / auto)
 pytest                          # tests (no hardware needed)
 ```
 
@@ -48,6 +55,17 @@ is the program, the `mcb_*.py` modules and the tools sit next to it, and
 the tests are in `python\tests\`. The batch files in the project folder
 run them. In Spyder, set the interpreter to `.env\python.exe`, open
 `python\pymcode.py` and run it (F5).
+
+## Start-up: like M.EXE, or manual (0.0.5)
+
+At start pyM-code asks how to start (tick *Remember my choice*; change it
+in Options > Start-up mode or with `--startup`):
+
+- **Like M.EXE**: exactly the legacy start - open the saved COM port
+  (M.EXE's own error message if that fails), load MCB_ID.TXT. Nothing is
+  sent on the bus until you press INIT or Poll.
+- **Manual**: nothing is opened; choose the adapter in the port dialog and
+  do each step by hand.
 
 ## Fast FTDI (0.0.2)
 
@@ -81,9 +99,13 @@ shows the adapter and line type in use.
 
 ### Live SIB test runner
 
-`python\sib_test.py` runs the test plan (`docs\xs880_sib_test_plan.pdf`)
-steps from the command line and writes a report to the log folder. It only
-reads unless you add a flag:
+`python\sib_test.py` (or `run_sib_test.bat`) runs tests T1-T10 of the test
+plan (`docs\xs880_sib_test_plan.pdf`) and writes a report with a results
+record to the log folder. **Safety gate (0.0.5):** on a real port it sends
+nothing until the plan's Section 3 answers are filled in
+(`data\sib_test_answers.json`, ships blank) and allow the requested steps;
+`--check` shows what is missing without opening the port. It only reads
+unless you add a flag:
 
 ```bat
 .env\python.exe python\sib_test.py --sim --id 57 --allow-setup --read 0-7
@@ -97,6 +119,12 @@ reads unless you add a flag:
 | `--allow-setup` | yes - block start/length (as M.EXE did) |
 | `--write REL=VAL` | yes - one register, read back, old value restored |
 | `--allow-poll` | yes - set-up registers of every responding ID 00-7F |
+| `--error-checks` | yes - set-up registers of an absent ID (T9) |
+| `--loopback`, `--sweep`, `--soak MIN`, `--timing N` | no (T1, T8, T10, T7) |
+
+The XS880 is RS-232: it needs the RS-232/RS-422 converter, as M.EXE did.
+FTDI USB-RS485 adapters are on order; see `PLAN.md` section 2 for the
+2-wire / 4-wire question to settle first.
 
 ## What 0.0.1 contains
 

@@ -42,3 +42,7 @@ ssl_verify: truststore
 allow_softlinks: false
 always_softlink: false
 always_copy: true
+
+
+# Pip update, do not apply in base
+mamba update -n myenv -c conda-forge pip

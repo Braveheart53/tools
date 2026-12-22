@@ -1,6 +1,0 @@
-numpy
-scipy
-PyOpenGL
-PySide6-Essentials
-Qt.py
-pyqtgraph

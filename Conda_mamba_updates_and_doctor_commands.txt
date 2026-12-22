@@ -38,7 +38,7 @@ path_conflict: clobber
 safety_checks: enabled
 extra_safety_checks: true
 rollback_enabled: true
-ssl_verify: truststore
+ssl_verify: true
 allow_softlinks: false
 always_softlink: false
 always_copy: true

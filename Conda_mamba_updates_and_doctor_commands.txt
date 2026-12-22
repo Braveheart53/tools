@@ -1,0 +1,44 @@
+# Update conda and mamba
+conda update -n base -c conda-forge conda
+conda update -n base -c conda-forge mamba
+
+# Conda Doctor Informaiton
+conda doctor [-n ENV | -p PATH] [--json] [-v] [-q] [-d] [-y] [--list] [--fix] [CHECK ...]
+conda doctor                       # active environment, all checks
+conda doctor -n myenv -v           # named env, verbose
+conda doctor --list                # list checks and which have fixes
+conda doctor missing-files altered-files   # run only selected checks
+conda doctor --fix                 # repair issues that have fixes
+
+
+
+# .condarc recommended setup
+channels:
+  - nvidia
+  - conda-forge
+  - msys2
+  - pytorch
+mirrored_channels:
+  conda-forge:
+    - https://conda.anaconda.org/conda-forge
+    - https://prefix.dev/conda-forge
+verbosity: 1
+show_channel_urls: true
+notify_outdated_conda: true
+auto_activate_base: false
+prefix_data_interoperability: false
+channel_priority: strict
+repodata_threads: 4
+fetch_threads: 4
+verify_threads: 4
+execute_threads: 4
+default_threads: 4
+auto_update_conda: True
+path_conflict: clobber
+safety_checks: enabled
+extra_safety_checks: true
+rollback_enabled: true
+ssl_verify: truststore
+allow_softlinks: false
+always_softlink: false
+always_copy: true
